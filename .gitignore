@@ -1,30 +1,66 @@
-# ===== 密钥：绝对不能进 Git =====
+# ===== 本地密钥和配置；配置模板需要提交 =====
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 
-# ===== Python 虚拟环境 =====
+# ===== Python 环境、缓存和构建产物 =====
 .venv/
 venv/
-
-# ===== Python 运行产物 =====
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+build/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
 
-# ===== 数据：原始和中间数据不入库（体积大且可重新下载）=====
-# gold_set 是人工标注成果，需要入库，所以不忽略它
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# ===== 固定语料快照：运行、离线重建和复现评测所需 =====
+# 仅提交正式 JSON、原始 XML；忽略旧备份、中英对照文档等辅助材料。
+/data/raw/*
+!/data/raw/.gitkeep
+!/data/raw/pubmed_articles.json
+!/data/raw/pubmed_raw.xml
 
-# ===== FAISS 索引等二进制产物 =====
+# 可重建的中间数据和索引，不替代上面的固定语料快照。
+/data/processed/*
+!/data/processed/.gitkeep
 *.index
 *.faiss
 
-# ===== 系统文件 =====
-.DS_Store
-Thumbs.db
+# ===== 本地临时工作和个人辅助材料 =====
+/.tmp_*/
+/outputs/
+/scripts/reannotate_gold_20261116.py
+/scripts/build_reannotation_review_sheet_20261116.py
 
-# ===== 编辑器 =====
+# 早期手写学习版本；正式入口是 src/ui/app.py 和 src/pipeline.py。
+/scripts/retrieval_v0.py
+/scripts/rag_demo.py
+
+# 标注备份和中间复核表；正式 gold、拆分、标注规范与审计记录保留。
+/data/gold_set/questions_v0.before_*.csv
+/data/gold_set/review_sheet_2026-11-16_reannotated.md
+
+# ===== 评测临时结果 =====
+# 不整体忽略 data/eval：baseline 被回归测试读取，各 dev 版本支撑失败分析。
+/data/eval/_tmp_*
+/data/eval/system_outputs*smoke*.jsonl
+/data/eval/report*smoke*.json
+
+# ===== 本地日志、编辑器和系统文件 =====
+*.log
+*.tmp
+*.swp
+*.swo
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-18",
+  "source": "data/eval/system_outputs_dev.jsonl",
+  "source_sha256": "6E940C3F37216FFC146BDB4539B26F629856C316DAE7EB54E07795F2C585D40F",
+  "eligible_count": 29,
+  "filter": "no parse_error and answer_status != insufficient_evidence",
+  "method": "PowerShell Get-Random -Count 10, without replacement; seed not set",
+  "qids": [
+    "Q18",
+    "Q37",
+    "Q22",
+    "Q29",
+    "Q03",
+    "Q53",
+    "Q07",
+    "Q54",
+    "Q41",
+    "Q28"
+  ]
+}

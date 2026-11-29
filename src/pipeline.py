@@ -1,0 +1,348 @@
+"""摘要检索与结构化问答流水线，模型和索引供批量问答复用。"""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.request
+from pathlib import Path
+
+import faiss
+from sentence_transformers import SentenceTransformer
+
+from src.evaluation.citation_check import check_citations
+from src.retrieval.bm25 import BM25Index
+from src.retrieval.hybrid import fuse_scores, top_k
+from src.retrieval.query_expansion import expand_query
+from src.schema import coerce_answer, parse_structured, validate_evidence
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ARTICLES = ROOT / "data/raw/pubmed_articles.json"
+DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
+DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
+
+INSUFFICIENT_MARKER = "INSUFFICIENT EVIDENCE"
+
+
+# 基础函数（纯函数，便于单测）
+
+def load_articles(path: Path | str = DEFAULT_ARTICLES) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def build_text(article: dict) -> str:
+    """一篇摘要 = 一个 chunk（摘要语料下不做真正切分，见进度.md 的说明）。"""
+    return article["title"] + " " + article["abstract"]
+
+
+def load_api_key(env_path: Path | str | None = None, key: str = "DEEPSEEK_API_KEY") -> str:
+    """优先读环境变量，其次读项目根目录 .env。"""
+    if os.environ.get(key):
+        return os.environ[key]
+    path = Path(env_path) if env_path else ROOT / ".env"
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith(f"{key}="):
+                    return line.split("=", 1)[1]
+    raise RuntimeError(f"找不到 API key：请设置环境变量 {key} 或在 {path} 中配置")
+
+
+def build_prompt(question: str, retrieved: list[dict]) -> str:
+    """把检索结果拼成 prompt；PMID 显式写进资料，避免模型编造引用。"""
+    literature = [
+        f"[PMID: {a['pmid']}] {a['title']}\n{a['abstract']}"
+        for a in retrieved
+    ]
+    context = "\n\n".join(literature)
+    return f"""请根据以下文献资料回答用户的问题，并在回答中标注引用来源（PMID）。
+
+【文献资料】
+{context}
+
+【用户问题】
+{question}
+
+【引用规则】
+1. 只能引用上方【文献资料】中出现的 PMID，不得引用任何未列出的编号；
+2. 每个结论句末用 (PMID: xxxxx) 标注来源；
+3. 如果资料不足以回答问题，请以 `{INSUFFICIENT_MARKER}:` 开头，简要说明缺什么，不要编造。
+
+请用英文回答。
+"""
+
+
+def call_llm(prompt: str, api_key: str, model: str = "deepseek-chat", max_tokens: int = 1000,
+             return_metadata: bool = False, temperature: float = 0.0) -> str | dict:
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+    }
+    req = urllib.request.Request(
+        DEEPSEEK_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    choice = data["choices"][0]
+    result = {"raw_output": choice["message"].get("content") or "",
+              "finish_reason": choice.get("finish_reason"),
+              "usage": data.get("usage", {})}
+    return result if return_metadata else result["raw_output"]
+
+
+def detect_answer_status(answer: str) -> str:
+    """根据模型是否输出拒答标记判断状态。
+
+    目前只区分 answered / insufficient_evidence；partially_answered 等
+    结构化输出实现后再细化。
+    """
+    if answer.strip().upper().startswith(INSUFFICIENT_MARKER):
+        return "insufficient_evidence"
+    return "answered"
+
+
+# 结构化输出 prompt（schema v1：回答层 + evidence[]）
+
+def build_structured_prompt(question: str, retrieved: list[dict]) -> str:
+    """让模型按 schema v1 输出 JSON（回答层 + evidence[]）。
+
+    关键约束（与自由文本 prompt 一致，另加结构化）：
+    - PMID 显式写进资料，只能引用列出的 PMID；
+    - evidence[].evidence_sentence 必须逐字从摘要原文复制，不得改写；
+    - 证据不足时 answer_status=insufficient_evidence；正文引用的背景 PMID 放进
+      evidence[]（背景角色，非直接支撑，见 schema_v1_draft.md 第七节）。
+    """
+    literature = [
+        f"[PMID: {a['pmid']}] {a['title']}\n{a['abstract']}"
+        for a in retrieved
+    ]
+    context = "\n\n".join(literature)
+    return f"""请根据以下文献资料回答用户的问题。只输出一个 JSON 对象，不要输出任何其它文字、注释或 Markdown 代码围栏。
+
+【文献资料】
+{context}
+
+【用户问题】
+{question}
+
+【输出 JSON 结构】
+{{
+  "question": "用户问题原文",
+  "question_type": "efficacy|pharmacokinetics|safety|clinical_use|mechanism|overdose_management|pregnancy_child|other",
+  "answer": "可读回答，每个结论句末标注 (PMID: xxxxx)",
+  "answer_status": "answered|partially_answered|insufficient_evidence",
+  "compound": "paracetamol",
+  "target": "靶点/机制，没有则 null",
+  "evidence": [
+    {{
+      "pmid": "必须来自上方资料",
+      "title": "文献标题",
+      "year": "发表年，未知则 null",
+      "study_type": "RCT|meta-analysis|systematic_review|narrative_review|cohort|case-control|cross-sectional|animal_in_vivo|in_vitro|case_report|protocol|other|not_reported",
+      "species_or_population": "人群/物种，如 human adults、mice、HepG2 cells，未知填 not_reported",
+      "intervention": "干预/暴露，未知 null",
+      "dose": "剂量数值，未知 null",
+      "dose_unit": "剂量单位，未知 null",
+      "route": "给药途径，未知 null",
+      "duration": "用药时长，未知 null",
+      "endpoint": "研究终点，如 ALT、Cmax、疼痛评分",
+      "result_direction": "increase|decrease|no_difference|mixed|not_reported",
+      "result": "一句话结果（含关键数值）",
+      "evidence_sentence": "支撑 result 的摘要原文，必须逐字复制，不得改写",
+      "limitations": "该文献自身局限，未知 null"
+    }}
+  ],
+  "contradictory_evidence": [],
+  "confidence": "high|medium|low",
+  "limitations": "本回答的整体局限",
+  "disclaimer": "本结果仅用于科研调研辅助，不能替代专业医学、药学和毒理学判断。"
+}}
+
+【硬性规则】
+1. 只能引用上方【文献资料】中出现的 PMID，不得引用任何未列出的编号；answer 正文里引用的每个 PMID 都必须在 evidence[] 里有对应条目，不得有正文引了但 evidence 里没有的 PMID；
+2. evidence[].evidence_sentence 必须是从上方摘要里逐字复制的一句话，一字不改；
+3. 资料不足以回答时，answer_status 填 insufficient_evidence，answer 说明缺什么、并说明资料实际讨论的对象/结局，不要编造；answer 里引用的 PMID 仍要放进 evidence[]（作为"为什么不足"的背景说明，不是直接支持结论的支撑证据）；
+4. answer 用英文，evidence_sentence 保留摘要原文语言；
+5. 回答简洁，answer 最多约 150 个英文单词，evidence 最多 8 条，优先选择直接支持问题的证据；确保 JSON 完整闭合。
+6. result_direction 的判定要克制：只有当证据描述了"干预/暴露 → 结局"的方向性比较时才填 increase / decrease / no_difference / mixed；若证据是机制描述、历史叙述、描述性比例、或原文未报告方向，一律填 not_reported，不要硬编方向。
+7. 研究对象与结局必须与问题严格一致，不得替换。资料不足以回答该问题，answer_status 填 insufficient_evidence，answer 说明资料实际讨论的是哪些对象/结局（引用相关 PMID 作背景说明并放进 evidence[]）。
+8. 数值与单位必须忠实于源文，不得静默改写。若源文数值或单位疑似排版错误，不得悄悄改成"正确"值——result 保留源文原样，并在 answer 中明确标注"原文作 X，疑似排版错误，待核"。
+9. 报告 NNT、NNH、相对风险等效应量时必须注明对照对象。当疗效与不良反应的对照对象不同时，必须分别标注，不得把两者并列而省略各自对照。
+10. "未证实/无证据"不是方向性结果：unlikely、no compelling data、no evidence、unproven、insufficient evidence、not established、cannot be confirmed 等表述表示"缺乏证据证明有影响"，一律填 not_reported；禁止把它们写成 no_difference 或 decrease（那样会暗示有实测证据支持"无影响"或"下降"）。
+11. evidence 的 result 只能陈述 evidence_sentence 里逐字包含的单一事实/单一数值；result 里每个关键数值或断言都必须能在 evidence_sentence 找到对应原文。若一条 result 要写多个事实，拆成多条 evidence（每条一个 result + 一个逐字句）。
+"""
+
+
+# 流水线对象：模型和索引只建一次，可连续回答多道题
+
+class LiteratureQAPipeline:
+    def __init__(
+        self,
+        articles_path: Path | str = DEFAULT_ARTICLES,
+        model_name: str = DEFAULT_MODEL,
+        k: int = 5,
+        api_key: str | None = None,
+        local_files_only: bool = True,
+        retrieval_mode: str = "hybrid",
+        alpha: float = 0.6,
+    ):
+        if retrieval_mode not in {"dense", "bm25", "hybrid"}:
+            raise ValueError(f"未知 retrieval_mode={retrieval_mode!r}")
+        if not 0.0 <= alpha <= 1.0:
+            raise ValueError("alpha 必须在 [0,1] 之间")
+
+        self.articles = load_articles(articles_path)
+        self.corpus_pmids = [a["pmid"] for a in self.articles]
+        self.abstract_map = {
+            str(a["pmid"]): a.get("abstract", "") for a in self.articles
+        }
+        self.k = k
+        self.retrieval_mode = retrieval_mode
+        self.alpha = alpha
+
+        texts = [build_text(a) for a in self.articles]
+        self.model = SentenceTransformer(model_name, local_files_only=local_files_only)
+        vectors = self.model.encode(texts, show_progress_bar=False)
+        self.index = faiss.IndexFlatL2(vectors.shape[1])
+        self.index.add(vectors)
+
+        self.bm25 = None
+        if retrieval_mode in {"bm25", "hybrid"}:
+            self.bm25 = BM25Index(texts)
+
+        self.api_key = api_key or load_api_key()
+
+    def retrieve(self, question: str, k: int | None = None, expand: bool = True) -> list[dict]:
+        """按 retrieval_mode 检索 top-k。
+
+        - dense：BGE 向量 + FAISS（原逻辑）
+        - bm25：关键词检索
+        - hybrid：两路分数 min-max 归一化后按 alpha 加权融合（默认 dense 0.6）
+
+        expand=True 时，检索 query 经 expand_query 补专业同义词；给模型看的
+        原题与引用/证据回查规则不受影响。
+        """
+        k = min(k or self.k, len(self.articles))
+        retrieval_query = expand_query(question) if expand else question
+        query_vec = self.model.encode([retrieval_query])
+
+        # dense 分数：取全部文档，距离转成"越高越相关"
+        distances, indices = self.index.search(query_vec, len(self.articles))
+        dense_distance = [0.0] * len(self.articles)
+        for dist, idx in zip(distances[0], indices[0]):
+            if idx >= 0:
+                dense_distance[int(idx)] = float(dist)
+        dense_scores = [-d for d in dense_distance]
+
+        bm25_scores = None
+        fused_scores = None
+        if self.retrieval_mode in {"bm25", "hybrid"}:
+            bm25_scores = self.bm25.get_scores(retrieval_query)
+
+        if self.retrieval_mode == "dense":
+            order = top_k(dense_scores, k)
+        elif self.retrieval_mode == "bm25":
+            order = top_k(bm25_scores, k)
+        else:
+            fused_scores = fuse_scores(dense_scores, bm25_scores, self.alpha)
+            order = top_k(fused_scores, k)
+
+        results = []
+        for idx in order:
+            article = dict(self.articles[idx])
+            article["distance"] = dense_distance[idx] if self.retrieval_mode != "bm25" else None
+            article["dense_score"] = dense_scores[idx] if self.retrieval_mode != "bm25" else None
+            article["bm25_score"] = bm25_scores[idx] if bm25_scores is not None else None
+            article["fused_score"] = fused_scores[idx] if fused_scores is not None else None
+            article["retrieval_source"] = self.retrieval_mode
+            results.append(article)
+        return results
+
+    def answer(self, question: str, qid: str | None = None) -> dict:
+        """回答一道题，返回 schema v1 的结构化输出（字段契约见 run_eval.py）。
+
+        流程：检索 → 结构化 prompt → LLM 输出 JSON → 解析/归一化 → 证据回查。
+        """
+        retrieved = self.retrieve(question)
+        prompt = build_structured_prompt(question, retrieved)
+        retrieved_pmids = [a["pmid"] for a in retrieved]
+        attempts = []
+        out = None
+        parse_error = None
+        for attempt in range(2):  # 解析失败最多重新生成一次。
+            response = call_llm(prompt, self.api_key, max_tokens=3000,
+                                return_metadata=True)
+            raw = response["raw_output"]
+            try:
+                if response["finish_reason"] == "length":
+                    raise ValueError("Output truncated: finish_reason=length")
+                out = coerce_answer(parse_structured(raw))
+            except ValueError as exc:
+                parse_error = str(exc)
+                error_type = ("truncated_output" if response["finish_reason"] == "length"
+                              else "invalid_json" if isinstance(exc, json.JSONDecodeError)
+                              else "schema_validation_error")
+                attempts.append({**response, "error_type": error_type,
+                                 "parse_error": parse_error})
+                # 重试提示按错误类型给具体整改方向，避免模型重复同一个错误。
+                if error_type == "truncated_output":
+                    prompt += ("\n上次输出因长度被截断。请缩短 answer，并将 evidence "
+                               "减少到最多 3 条，确保 JSON 完整闭合。")
+                elif error_type == "invalid_json":
+                    prompt += ("\n上次输出不是合法 JSON。请只输出一个完整 JSON 对象，"
+                               "不要包含任何解释文字或代码围栏。")
+                else:
+                    prompt += ("\n上次输出未通过字段校验。请确保所有字段类型正确"
+                               "（剂量/年份/PMID 用字符串或 null），并输出完整 JSON。")
+            else:
+                parse_error = None
+                attempts.append({**response, "error_type": None, "parse_error": None})
+                break
+        if out is None:
+            out = {
+                "question": question,
+                "question_type": "other",
+                "answer": "本次输出未通过结构化校验，请重试。",
+                "answer_status": None,
+                "compound": "paracetamol",
+                "target": None,
+                "evidence": [],
+                "contradictory_evidence": [],
+                "confidence": "low",
+                "limitations": "",
+                "disclaimer": "",
+            }
+
+        evidence, evidence_validation = validate_evidence(
+            out.get("evidence", []), retrieved_pmids, self.abstract_map
+        )
+
+        return {
+            "qid": qid,
+            "question": question,
+            "answer": out["answer"],
+            "answer_status": out["answer_status"],
+            "compound": out.get("compound"),
+            "target": out.get("target"),
+            "confidence": out.get("confidence"),
+            "limitations": out.get("limitations"),
+            "disclaimer": out.get("disclaimer"),
+            "retrieved_pmids": retrieved_pmids,
+            "evidence": evidence,
+            "contradictory_evidence": out.get("contradictory_evidence", []),
+            "citation_check": check_citations(out["answer"], retrieved_pmids, self.corpus_pmids),
+            "evidence_validation": evidence_validation,
+            "parse_error": parse_error,
+            "processing_status": "parse_failed" if parse_error else "success",
+            "error_type": attempts[-1]["error_type"],
+            "attempts": attempts,
+        }
