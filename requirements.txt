@@ -1,15 +1,11 @@
-# 依赖随任务逐步添加，刻意不一次装全（避免装一堆用不上的东西）
-# 历史记录见 git log
-
-# --- 任务 3（PubMed 下载脚本）将添加 ---
-# requests
-
-# --- 任务 4（v0 检索流水线）将添加 ---
-# faiss-cpu
-# sentence-transformers   # 包含 PyTorch，本地 BGE embedding 所需，体积较大
-
-# --- BM25 混合检索（2026-11-20）---
+# Versions observed in the working WSL / Python 3.14.4 environment.
+# For CPU-only Linux, install torch from its CPU index first (see README).
+torch==2.15.0
+sentence-transformers==6.3.0
+transformers==5.22.2
+faiss-cpu==1.16.0
+numpy==2.5.4
+pydantic==2.14.3
 rank-bm25==0.2.2
-
-# --- Streamlit 问答页（2026-11-27，第 3—5 周）---
+pandas==3.1.1
 streamlit==1.67.0

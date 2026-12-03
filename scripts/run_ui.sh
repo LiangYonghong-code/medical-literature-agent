@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 在 WSL 中启动 Streamlit 问答页（项目根目录下运行：bash scripts/run_ui.sh）
-# 需要 ~/venv 已装好依赖，项目根目录 .env 里有 DEEPSEEK_API_KEY。
+# 先激活已安装依赖的虚拟环境；也可用 PYTHON 指定解释器路径。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-exec ~/venv/bin/python -m streamlit run src/ui/app.py "$@"
+exec "${PYTHON:-python}" -m streamlit run src/ui/app.py "$@"
