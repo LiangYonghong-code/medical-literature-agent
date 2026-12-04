@@ -1,0 +1,79 @@
+{
+  "started_utc": "2026-12-04T12:37:31.626678+00:00",
+  "source_sha256": {
+    "data/raw/pubmed_articles.json": "34b5b5c143500f70c99a1e43631463653b4df2d174ecea3bfb3dbfce627c253c"
+  },
+  "fixed_rule": {
+    "strategy": "sentence",
+    "model_limit": 512,
+    "chunk_limit": 384,
+    "overlap": 64
+  },
+  "design": {
+    "lengths": [
+      128,
+      383,
+      384,
+      385,
+      511,
+      512,
+      513,
+      1024,
+      3000,
+      6000
+    ],
+    "synthetic_shifts_in_filler_sentences": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      120,
+      240
+    ],
+    "formats": [
+      "original",
+      "flat",
+      "wrap80",
+      "wrap40"
+    ]
+  },
+  "gates": [
+    "source coverage",
+    "bounded actual model input",
+    "determinism",
+    "PMID preservation",
+    "no split of authored single-sentence facts that fit the budget"
+  ],
+  "scope": "engineering and formatting robustness only; synthetic facts are not medical evidence",
+  "excluded": [
+    "sealed test questions",
+    "new medical gold",
+    "API",
+    "reranking",
+    "parameter tuning",
+    "production changes"
+  ],
+  "decision": "retain all failures; no claim of retrieval generalization from these probes",
+  "historical_source_sha256": {
+    "src/retrieval/chunking_experiment.py": "575594bcbf756244cb94768cb14455ef0d93c1f614d762153cb9bdfd17b50c43",
+    "scripts/validate_chunking_stability.py": "56c590a7b66b5356b35b1a38830edb227bd6f510318cc503935e6330314c92f3",
+    "data/eval/chunking_dev_20261204_v1/report.json": "536fa562f8fc3b30c01b77d44373523f82286f34f4e370b1640be80852c5fb94"
+  },
+  "archive_note": "English-only historical extract, 2026-12-04. Retained query scores and rankings are unchanged. No new model run is implied. historical_source_sha256 records original run hashes for sources edited since that run; source_sha256 covers unchanged dependencies only. selected_dev_sha256, where present, describes the retained English question schema."
+}

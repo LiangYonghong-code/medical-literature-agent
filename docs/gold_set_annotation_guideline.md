@@ -44,7 +44,6 @@
 |---|---|---|
 | `qid` | AI 预填 | 唯一编号，不要改 |
 | `question_en` | AI 起草 | 英文问题；可修改 |
-| `question_zh` | AI 起草 | 中文问题；可修改 |
 | `question_type` | AI 预填 | 见 schema 的 `question_type` 枚举 |
 | `difficulty` | AI 预填 | easy / medium / hard；可调整 |
 | `should_abstain` | **本人确认** | 1 = 语料无法回答、正确行为是明确说"证据不足" |
@@ -114,7 +113,7 @@
 
 | AI 可以 | AI 不可以 |
 |---|---|
-| 起草问题、翻译、预填候选 PMID | 代替你写 `reference_answer` |
+| 起草英文问题、预填候选 PMID | 代替你写 `reference_answer` |
 | 写标注模板、校验脚本 | 决定 `gold_pmids` |
 | 检查 CSV 格式、统计分布 | 替你判定 correct/partial/wrong |
 | 根据你的标注生成评测脚本 | 编造文献结论或补全缺失字段 |

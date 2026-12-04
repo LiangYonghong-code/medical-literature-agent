@@ -45,7 +45,6 @@
     {
       "qid": "Q01",
       "question_en": "What is the recommended antidote for paracetamol overdose and how soon should it be given?",
-      "question_zh": "对乙酰氨基酚过量推荐什么解毒剂？应在多长时间内给药？",
       "issue_categories": [
         "表述过强",
         "证据遗漏"
@@ -56,7 +55,6 @@
       "before": {
         "qid": "Q01",
         "question_en": "What is the recommended antidote for paracetamol overdose and how soon should it be given?",
-        "question_zh": "对乙酰氨基酚过量推荐什么解毒剂？应在多长时间内给药？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -76,7 +74,6 @@
       "after": {
         "qid": "Q01",
         "question_en": "What is the recommended antidote for paracetamol overdose and how soon should it be given?",
-        "question_zh": "对乙酰氨基酚过量推荐什么解毒剂？应在多长时间内给药？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -182,7 +179,6 @@
     {
       "qid": "Q02",
       "question_en": "What role does activated charcoal play in treating paracetamol overdose?",
-      "question_zh": "活性炭在对乙酰氨基酚过量治疗中起什么作用？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -192,7 +188,6 @@
       "before": {
         "qid": "Q02",
         "question_en": "What role does activated charcoal play in treating paracetamol overdose?",
-        "question_zh": "活性炭在对乙酰氨基酚过量治疗中起什么作用？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -212,7 +207,6 @@
       "after": {
         "qid": "Q02",
         "question_en": "What role does activated charcoal play in treating paracetamol overdose?",
-        "question_zh": "活性炭在对乙酰氨基酚过量治疗中起什么作用？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -273,7 +267,6 @@
     {
       "qid": "Q03",
       "question_en": "What is the evidence that acetylcysteine reduces mortality in paracetamol overdose?",
-      "question_zh": "乙酰半胱氨酸降低对乙酰氨基酚过量死亡率的证据如何？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -283,7 +276,6 @@
       "before": {
         "qid": "Q03",
         "question_en": "What is the evidence that acetylcysteine reduces mortality in paracetamol overdose?",
-        "question_zh": "乙酰半胱氨酸降低对乙酰氨基酚过量死亡率的证据如何？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -303,7 +295,6 @@
       "after": {
         "qid": "Q03",
         "question_en": "What is the evidence that acetylcysteine reduces mortality in paracetamol overdose?",
-        "question_zh": "乙酰半胱氨酸降低对乙酰氨基酚过量死亡率的证据如何？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -357,7 +348,6 @@
     {
       "qid": "Q04",
       "question_en": "How is the risk of hepatotoxicity stratified after a paracetamol overdose?",
-      "question_zh": "对乙酰氨基酚过量后如何对肝毒性风险进行分层？",
       "issue_categories": [
         "表述过强",
         "人工修改未完整落实"
@@ -368,7 +358,6 @@
       "before": {
         "qid": "Q04",
         "question_en": "How is the risk of hepatotoxicity stratified after a paracetamol overdose?",
-        "question_zh": "对乙酰氨基酚过量后如何对肝毒性风险进行分层？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -388,7 +377,6 @@
       "after": {
         "qid": "Q04",
         "question_en": "How is the risk of hepatotoxicity stratified after a paracetamol overdose?",
-        "question_zh": "对乙酰氨基酚过量后如何对肝毒性风险进行分层？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -432,7 +420,6 @@
     {
       "qid": "Q05",
       "question_en": "What are the main clinical features of paracetamol poisoning?",
-      "question_zh": "对乙酰氨基酚中毒的主要临床特征有哪些？",
       "issue_categories": [
         "答案遗漏",
         "证据遗漏",
@@ -444,7 +431,6 @@
       "before": {
         "qid": "Q05",
         "question_en": "What are the main clinical features of paracetamol poisoning?",
-        "question_zh": "对乙酰氨基酚中毒的主要临床特征有哪些？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -464,7 +450,6 @@
       "after": {
         "qid": "Q05",
         "question_en": "What are the main clinical features of paracetamol poisoning?",
-        "question_zh": "对乙酰氨基酚中毒的主要临床特征有哪些？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -534,7 +519,6 @@
     {
       "qid": "Q06",
       "question_en": "How did N-acetylcysteine become the antidote of choice for paracetamol poisoning?",
-      "question_zh": "N-乙酰半胱氨酸是如何成为对乙酰氨基酚中毒首选解毒剂的？",
       "issue_categories": [],
       "explanation_zh": "原答案与完整证据一致，保留；农夫的经历促成发现，不是声称农夫本人发现机制。",
       "human_review": "√  通过　□ 需修改（改什么：________）",
@@ -542,7 +526,6 @@
       "before": {
         "qid": "Q06",
         "question_en": "How did N-acetylcysteine become the antidote of choice for paracetamol poisoning?",
-        "question_zh": "N-乙酰半胱氨酸是如何成为对乙酰氨基酚中毒首选解毒剂的？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -562,7 +545,6 @@
       "after": {
         "qid": "Q06",
         "question_en": "How did N-acetylcysteine become the antidote of choice for paracetamol poisoning?",
-        "question_zh": "N-乙酰半胱氨酸是如何成为对乙酰氨基酚中毒首选解毒剂的？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -611,7 +593,6 @@
     {
       "qid": "Q07",
       "question_en": "What cardiac effects have been reported after paracetamol overdose, and how strong is the evidence?",
-      "question_zh": "对乙酰氨基酚过量后有哪些心脏影响的报道？证据强度如何？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -622,7 +603,6 @@
       "before": {
         "qid": "Q07",
         "question_en": "What cardiac effects have been reported after paracetamol overdose, and how strong is the evidence?",
-        "question_zh": "对乙酰氨基酚过量后有哪些心脏影响的报道？证据强度如何？",
         "question_type": "overdose_management",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -642,7 +622,6 @@
       "after": {
         "qid": "Q07",
         "question_en": "What cardiac effects have been reported after paracetamol overdose, and how strong is the evidence?",
-        "question_zh": "对乙酰氨基酚过量后有哪些心脏影响的报道？证据强度如何？",
         "question_type": "overdose_management",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -692,7 +671,6 @@
     {
       "qid": "Q08",
       "question_en": "How do methionine and acetylcysteine differ in their treatment time windows for overdose?",
-      "question_zh": "甲硫氨酸与乙酰半胱氨酸在过量治疗的时间窗上有何差异？",
       "issue_categories": [
         "表述过强"
       ],
@@ -702,7 +680,6 @@
       "before": {
         "qid": "Q08",
         "question_en": "How do methionine and acetylcysteine differ in their treatment time windows for overdose?",
-        "question_zh": "甲硫氨酸与乙酰半胱氨酸在过量治疗的时间窗上有何差异？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -722,7 +699,6 @@
       "after": {
         "qid": "Q08",
         "question_en": "How do methionine and acetylcysteine differ in their treatment time windows for overdose?",
-        "question_zh": "甲硫氨酸与乙酰半胱氨酸在过量治疗的时间窗上有何差异？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -762,7 +738,6 @@
     {
       "qid": "Q09",
       "question_en": "What prevention strategies for paracetamol poisoning are discussed in the literature?",
-      "question_zh": "文献讨论了对乙酰氨基酚中毒的哪些预防策略？",
       "issue_categories": [],
       "explanation_zh": "保留拒答。12706999只称讨论预防；7753607提simple measures但未说明具体措施。其他篇的非医疗使用宣传/自我药疗教育未直接给出中毒预防策略的效果。",
       "human_review": "√ 通过　□ 需修改（改什么：________）",
@@ -770,7 +745,6 @@
       "before": {
         "qid": "Q09",
         "question_en": "What prevention strategies for paracetamol poisoning are discussed in the literature?",
-        "question_zh": "文献讨论了对乙酰氨基酚中毒的哪些预防策略？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "1",
@@ -790,7 +764,6 @@
       "after": {
         "qid": "Q09",
         "question_en": "What prevention strategies for paracetamol poisoning are discussed in the literature?",
-        "question_zh": "文献讨论了对乙酰氨基酚中毒的哪些预防策略？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "1",
@@ -823,7 +796,6 @@
     {
       "qid": "Q10",
       "question_en": "Why is paracetamol overdose common despite its safety at therapeutic doses?",
-      "question_zh": "为什么对乙酰氨基酚在治疗剂量下安全，过量中毒却常见？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -834,7 +806,6 @@
       "before": {
         "qid": "Q10",
         "question_en": "Why is paracetamol overdose common despite its safety at therapeutic doses?",
-        "question_zh": "为什么对乙酰氨基酚在治疗剂量下安全，过量中毒却常见？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -854,7 +825,6 @@
       "after": {
         "qid": "Q10",
         "question_en": "Why is paracetamol overdose common despite its safety at therapeutic doses?",
-        "question_zh": "为什么对乙酰氨基酚在治疗剂量下安全，过量中毒却常见？",
         "question_type": "overdose_management",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -900,7 +870,6 @@
     {
       "qid": "Q11",
       "question_en": "Which special populations require different management after paracetamol overdose?",
-      "question_zh": "哪些特殊人群的对乙酰氨基酚过量处理需要调整？",
       "issue_categories": [
         "无依据推断",
         "答案遗漏"
@@ -911,7 +880,6 @@
       "before": {
         "qid": "Q11",
         "question_en": "Which special populations require different management after paracetamol overdose?",
-        "question_zh": "哪些特殊人群的对乙酰氨基酚过量处理需要调整？",
         "question_type": "overdose_management",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -931,7 +899,6 @@
       "after": {
         "qid": "Q11",
         "question_en": "Which special populations require different management after paracetamol overdose?",
-        "question_zh": "哪些特殊人群的对乙酰氨基酚过量处理需要调整？",
         "question_type": "overdose_management",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -1009,7 +976,6 @@
     {
       "qid": "Q12",
       "question_en": "What are the limitations of the evidence for interventions in paracetamol overdose?",
-      "question_zh": "对乙酰氨基酚过量干预措施的证据有哪些局限？",
       "issue_categories": [
         "事实不准确",
         "证据遗漏"
@@ -1020,7 +986,6 @@
       "before": {
         "qid": "Q12",
         "question_en": "What are the limitations of the evidence for interventions in paracetamol overdose?",
-        "question_zh": "对乙酰氨基酚过量干预措施的证据有哪些局限？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1040,7 +1005,6 @@
       "after": {
         "qid": "Q12",
         "question_en": "What are the limitations of the evidence for interventions in paracetamol overdose?",
-        "question_zh": "对乙酰氨基酚过量干预措施的证据有哪些局限？",
         "question_type": "overdose_management",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1110,7 +1074,6 @@
     {
       "qid": "Q13",
       "question_en": "Is paracetamol hepatotoxic at therapeutic doses?",
-      "question_zh": "治疗剂量下的对乙酰氨基酚有肝毒性吗？",
       "issue_categories": [
         "综合不完整",
         "字段标注"
@@ -1121,7 +1084,6 @@
       "before": {
         "qid": "Q13",
         "question_en": "Is paracetamol hepatotoxic at therapeutic doses?",
-        "question_zh": "治疗剂量下的对乙酰氨基酚有肝毒性吗？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1141,7 +1103,6 @@
       "after": {
         "qid": "Q13",
         "question_en": "Is paracetamol hepatotoxic at therapeutic doses?",
-        "question_zh": "治疗剂量下的对乙酰氨基酚有肝毒性吗？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1219,7 +1180,6 @@
     {
       "qid": "Q14",
       "question_en": "What is the mechanism by which paracetamol overdose causes liver injury?",
-      "question_zh": "对乙酰氨基酚过量导致肝损伤的机制是什么？",
       "issue_categories": [
         "字段标注"
       ],
@@ -1229,7 +1189,6 @@
       "before": {
         "qid": "Q14",
         "question_en": "What is the mechanism by which paracetamol overdose causes liver injury?",
-        "question_zh": "对乙酰氨基酚过量导致肝损伤的机制是什么？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -1249,7 +1208,6 @@
       "after": {
         "qid": "Q14",
         "question_en": "What is the mechanism by which paracetamol overdose causes liver injury?",
-        "question_zh": "对乙酰氨基酚过量导致肝损伤的机制是什么？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -1307,7 +1265,6 @@
     {
       "qid": "Q15",
       "question_en": "What role does glutathione depletion play in paracetamol hepatotoxicity?",
-      "question_zh": "谷胱甘肽耗竭在对乙酰氨基酚肝毒性中起什么作用？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -1318,7 +1275,6 @@
       "before": {
         "qid": "Q15",
         "question_en": "What role does glutathione depletion play in paracetamol hepatotoxicity?",
-        "question_zh": "谷胱甘肽耗竭在对乙酰氨基酚肝毒性中起什么作用？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1338,7 +1294,6 @@
       "after": {
         "qid": "Q15",
         "question_en": "What role does glutathione depletion play in paracetamol hepatotoxicity?",
-        "question_zh": "谷胱甘肽耗竭在对乙酰氨基酚肝毒性中起什么作用？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1384,7 +1339,6 @@
     {
       "qid": "Q16",
       "question_en": "Does chronic alcohol use increase the risk of hepatotoxicity at therapeutic paracetamol doses?",
-      "question_zh": "长期饮酒会增加治疗剂量对乙酰氨基酚的肝毒性风险吗？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -1394,7 +1348,6 @@
       "before": {
         "qid": "Q16",
         "question_en": "Does chronic alcohol use increase the risk of hepatotoxicity at therapeutic paracetamol doses?",
-        "question_zh": "长期饮酒会增加治疗剂量对乙酰氨基酚的肝毒性风险吗？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -1414,7 +1367,6 @@
       "after": {
         "qid": "Q16",
         "question_en": "Does chronic alcohol use increase the risk of hepatotoxicity at therapeutic paracetamol doses?",
-        "question_zh": "长期饮酒会增加治疗剂量对乙酰氨基酚的肝毒性风险吗？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -1502,7 +1454,6 @@
     {
       "qid": "Q17",
       "question_en": "How common is therapeutic misadventure with paracetamol?",
-      "question_zh": "对乙酰氨基酚的“治疗性意外”（治疗剂量下肝损伤）有多常见？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -1512,7 +1463,6 @@
       "before": {
         "qid": "Q17",
         "question_en": "How common is therapeutic misadventure with paracetamol?",
-        "question_zh": "对乙酰氨基酚的“治疗性意外”（治疗剂量下肝损伤）有多常见？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -1532,7 +1482,6 @@
       "after": {
         "qid": "Q17",
         "question_en": "How common is therapeutic misadventure with paracetamol?",
-        "question_zh": "对乙酰氨基酚的“治疗性意外”（治疗剂量下肝损伤）有多常见？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -1589,7 +1538,6 @@
     {
       "qid": "Q18",
       "question_en": "What are the limitations of case-control studies linking paracetamol to liver injury?",
-      "question_zh": "将对乙酰氨基酚与肝损伤联系起来的病例对照研究有哪些局限？",
       "issue_categories": [],
       "explanation_zh": "保留拒答：候选15733027/14758789谈renal/GI/asthma的病例对照偏倚，不是liver injury。不可把器官对象替换。",
       "human_review": "√ 通过　□ 需修改（改什么：________）",
@@ -1597,7 +1545,6 @@
       "before": {
         "qid": "Q18",
         "question_en": "What are the limitations of case-control studies linking paracetamol to liver injury?",
-        "question_zh": "将对乙酰氨基酚与肝损伤联系起来的病例对照研究有哪些局限？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -1617,7 +1564,6 @@
       "after": {
         "qid": "Q18",
         "question_en": "What are the limitations of case-control studies linking paracetamol to liver injury?",
-        "question_zh": "将对乙酰氨基酚与肝损伤联系起来的病例对照研究有哪些局限？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -1646,7 +1592,6 @@
     {
       "qid": "Q19",
       "question_en": "How does liver impairment affect paracetamol pharmacokinetics and dosing?",
-      "question_zh": "肝功能不全会如何影响对乙酰氨基酚的药代动力学和给药？",
       "issue_categories": [
         "表述需收窄"
       ],
@@ -1656,7 +1601,6 @@
       "before": {
         "qid": "Q19",
         "question_en": "How does liver impairment affect paracetamol pharmacokinetics and dosing?",
-        "question_zh": "肝功能不全会如何影响对乙酰氨基酚的药代动力学和给药？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1676,7 +1620,6 @@
       "after": {
         "qid": "Q19",
         "question_en": "How does liver impairment affect paracetamol pharmacokinetics and dosing?",
-        "question_zh": "肝功能不全会如何影响对乙酰氨基酚的药代动力学和给药？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1737,7 +1680,6 @@
     {
       "qid": "Q20",
       "question_en": "Can a herbal compound worsen paracetamol hepatotoxicity, and what is the evidence level?",
-      "question_zh": "某中药成分会加重对乙酰氨基酚肝毒性吗？证据等级如何？",
       "issue_categories": [
         "关键条件遗漏"
       ],
@@ -1747,7 +1689,6 @@
       "before": {
         "qid": "Q20",
         "question_en": "Can a herbal compound worsen paracetamol hepatotoxicity, and what is the evidence level?",
-        "question_zh": "某中药成分会加重对乙酰氨基酚肝毒性吗？证据等级如何？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1767,7 +1708,6 @@
       "after": {
         "qid": "Q20",
         "question_en": "Can a herbal compound worsen paracetamol hepatotoxicity, and what is the evidence level?",
-        "question_zh": "某中药成分会加重对乙酰氨基酚肝毒性吗？证据等级如何？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1817,7 +1757,6 @@
     {
       "qid": "Q21",
       "question_en": "Is paracetamol well tolerated overall, and what does the evidence show about serious adverse events?",
-      "question_zh": "对乙酰氨基酚总体耐受性如何？严重不良事件的证据如何？",
       "issue_categories": [
         "证据遗漏",
         "答案遗漏"
@@ -1828,7 +1767,6 @@
       "before": {
         "qid": "Q21",
         "question_en": "Is paracetamol well tolerated overall, and what does the evidence show about serious adverse events?",
-        "question_zh": "对乙酰氨基酚总体耐受性如何？严重不良事件的证据如何？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1848,7 +1786,6 @@
       "after": {
         "qid": "Q21",
         "question_en": "Is paracetamol well tolerated overall, and what does the evidence show about serious adverse events?",
-        "question_zh": "对乙酰氨基酚总体耐受性如何？严重不良事件的证据如何？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1912,7 +1849,6 @@
     {
       "qid": "Q22",
       "question_en": "How does phenacetin relate to paracetamol toxicity?",
-      "question_zh": "非那西丁与对乙酰氨基酚毒性有什么关系？",
       "issue_categories": [
         "证据遗漏",
         "内容偏题"
@@ -1923,7 +1859,6 @@
       "before": {
         "qid": "Q22",
         "question_en": "How does phenacetin relate to paracetamol toxicity?",
-        "question_zh": "非那西丁与对乙酰氨基酚毒性有什么关系？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -1943,7 +1878,6 @@
       "after": {
         "qid": "Q22",
         "question_en": "How does phenacetin relate to paracetamol toxicity?",
-        "question_zh": "非那西丁与对乙酰氨基酚毒性有什么关系？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2004,7 +1938,6 @@
     {
       "qid": "Q23",
       "question_en": "Is paracetamol use associated with asthma, and is the association causal?",
-      "question_zh": "对乙酰氨基酚使用与哮喘相关吗？该关联是否具有因果性？",
       "issue_categories": [
         "证据遗漏",
         "内容混杂"
@@ -2015,7 +1948,6 @@
       "before": {
         "qid": "Q23",
         "question_en": "Is paracetamol use associated with asthma, and is the association causal?",
-        "question_zh": "对乙酰氨基酚使用与哮喘相关吗？该关联是否具有因果性？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -2035,7 +1967,6 @@
       "after": {
         "qid": "Q23",
         "question_en": "Is paracetamol use associated with asthma, and is the association causal?",
-        "question_zh": "对乙酰氨基酚使用与哮喘相关吗？该关联是否具有因果性？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -2090,7 +2021,6 @@
     {
       "qid": "Q24",
       "question_en": "Can paracetamol cause anaphylaxis?",
-      "question_zh": "对乙酰氨基酚会引起过敏性休克吗？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -2101,7 +2031,6 @@
       "before": {
         "qid": "Q24",
         "question_en": "Can paracetamol cause anaphylaxis?",
-        "question_zh": "对乙酰氨基酚会引起过敏性休克吗？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -2121,7 +2050,6 @@
       "after": {
         "qid": "Q24",
         "question_en": "Can paracetamol cause anaphylaxis?",
-        "question_zh": "对乙酰氨基酚会引起过敏性休克吗？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -2211,7 +2139,6 @@
     {
       "qid": "Q25",
       "question_en": "Which severe cutaneous adverse reactions have been reported with paracetamol?",
-      "question_zh": "对乙酰氨基酚报道过哪些严重皮肤不良反应？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -2222,7 +2149,6 @@
       "before": {
         "qid": "Q25",
         "question_en": "Which severe cutaneous adverse reactions have been reported with paracetamol?",
-        "question_zh": "对乙酰氨基酚报道过哪些严重皮肤不良反应？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -2242,7 +2168,6 @@
       "after": {
         "qid": "Q25",
         "question_en": "Which severe cutaneous adverse reactions have been reported with paracetamol?",
-        "question_zh": "对乙酰氨基酚报道过哪些严重皮肤不良反应？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -2292,7 +2217,6 @@
     {
       "qid": "Q26",
       "question_en": "Does regular paracetamol intake raise blood pressure?",
-      "question_zh": "规律服用对乙酰氨基酚会升高血压吗？",
       "issue_categories": [],
       "explanation_zh": "保留拒答：41712811是计划性综述，无血压结果；背景说some studies suggest不能替代研究结果。",
       "human_review": "√ 通过　□ 需修改（改什么：________）",
@@ -2300,7 +2224,6 @@
       "before": {
         "qid": "Q26",
         "question_en": "Does regular paracetamol intake raise blood pressure?",
-        "question_zh": "规律服用对乙酰氨基酚会升高血压吗？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "1",
@@ -2320,7 +2243,6 @@
       "after": {
         "qid": "Q26",
         "question_en": "Does regular paracetamol intake raise blood pressure?",
-        "question_zh": "规律服用对乙酰氨基酚会升高血压吗？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "1",
@@ -2349,7 +2271,6 @@
     {
       "qid": "Q27",
       "question_en": "Does paracetamol affect semen quality or male fertility?",
-      "question_zh": "对乙酰氨基酚会影响精液质量或男性生育力吗？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -2360,7 +2281,6 @@
       "before": {
         "qid": "Q27",
         "question_en": "Does paracetamol affect semen quality or male fertility?",
-        "question_zh": "对乙酰氨基酚会影响精液质量或男性生育力吗？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2380,7 +2300,6 @@
       "after": {
         "qid": "Q27",
         "question_en": "Does paracetamol affect semen quality or male fertility?",
-        "question_zh": "对乙酰氨基酚会影响精液质量或男性生育力吗？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2431,7 +2350,6 @@
     {
       "qid": "Q28",
       "question_en": "What is the risk of cross-reactivity in aspirin-sensitive patients?",
-      "question_zh": "阿司匹林敏感患者使用对乙酰氨基酚的交叉反应风险如何？",
       "issue_categories": [
         "证据遗漏",
         "综合不完整"
@@ -2442,7 +2360,6 @@
       "before": {
         "qid": "Q28",
         "question_en": "What is the risk of cross-reactivity in aspirin-sensitive patients?",
-        "question_zh": "阿司匹林敏感患者使用对乙酰氨基酚的交叉反应风险如何？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2462,7 +2379,6 @@
       "after": {
         "qid": "Q28",
         "question_en": "What is the risk of cross-reactivity in aspirin-sensitive patients?",
-        "question_zh": "阿司匹林敏感患者使用对乙酰氨基酚的交叉反应风险如何？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2524,7 +2440,6 @@
     {
       "qid": "Q29",
       "question_en": "Is paracetamol use in pregnancy safe for the mother?",
-      "question_zh": "孕期使用对乙酰氨基酚对母亲安全吗？",
       "issue_categories": [
         "人群外推",
         "证据遗漏"
@@ -2535,7 +2450,6 @@
       "before": {
         "qid": "Q29",
         "question_en": "Is paracetamol use in pregnancy safe for the mother?",
-        "question_zh": "孕期使用对乙酰氨基酚对母亲安全吗？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2555,7 +2469,6 @@
       "after": {
         "qid": "Q29",
         "question_en": "Is paracetamol use in pregnancy safe for the mother?",
-        "question_zh": "孕期使用对乙酰氨基酚对母亲安全吗？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2614,7 +2527,6 @@
     {
       "qid": "Q30",
       "question_en": "Does paracetamol enhance exercise performance?",
-      "question_zh": "对乙酰氨基酚能提升运动表现吗？",
       "issue_categories": [
         "关键限定遗漏",
         "证据遗漏",
@@ -2626,7 +2538,6 @@
       "before": {
         "qid": "Q30",
         "question_en": "Does paracetamol enhance exercise performance?",
-        "question_zh": "对乙酰氨基酚能提升运动表现吗？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -2646,7 +2557,6 @@
       "after": {
         "qid": "Q30",
         "question_en": "Does paracetamol enhance exercise performance?",
-        "question_zh": "对乙酰氨基酚能提升运动表现吗？",
         "question_type": "safety",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -2718,7 +2628,6 @@
     {
       "qid": "Q31",
       "question_en": "What non-medical or unconventional uses of paracetamol are reported, and why are they a concern?",
-      "question_zh": "对乙酰氨基酚有哪些非医疗或非常规用途？为何值得关注？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -2729,7 +2638,6 @@
       "before": {
         "qid": "Q31",
         "question_en": "What non-medical or unconventional uses of paracetamol are reported, and why are they a concern?",
-        "question_zh": "对乙酰氨基酚有哪些非医疗或非常规用途？为何值得关注？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2749,7 +2657,6 @@
       "after": {
         "qid": "Q31",
         "question_en": "What non-medical or unconventional uses of paracetamol are reported, and why are they a concern?",
-        "question_zh": "对乙酰氨基酚有哪些非医疗或非常规用途？为何值得关注？",
         "question_type": "safety",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -2804,7 +2711,6 @@
     {
       "qid": "Q32",
       "question_en": "Does prenatal paracetamol exposure increase the risk of ADHD or autism?",
-      "question_zh": "产前对乙酰氨基酚暴露会增加 ADHD 或自闭症风险吗？",
       "issue_categories": [
         "证据遗漏",
         "证据层级混杂"
@@ -2815,7 +2721,6 @@
       "before": {
         "qid": "Q32",
         "question_en": "Does prenatal paracetamol exposure increase the risk of ADHD or autism?",
-        "question_zh": "产前对乙酰氨基酚暴露会增加 ADHD 或自闭症风险吗？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -2835,7 +2740,6 @@
       "after": {
         "qid": "Q32",
         "question_en": "Does prenatal paracetamol exposure increase the risk of ADHD or autism?",
-        "question_zh": "产前对乙酰氨基酚暴露会增加 ADHD 或自闭症风险吗？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -2884,7 +2788,6 @@
     {
       "qid": "Q33",
       "question_en": "What confounders complicate the association between prenatal paracetamol and neurodevelopment?",
-      "question_zh": "哪些混杂因素使产前对乙酰氨基酚与神经发育的关联复杂化？",
       "issue_categories": [
         "人群及研究对象混淆"
       ],
@@ -2894,7 +2797,6 @@
       "before": {
         "qid": "Q33",
         "question_en": "What confounders complicate the association between prenatal paracetamol and neurodevelopment?",
-        "question_zh": "哪些混杂因素使产前对乙酰氨基酚与神经发育的关联复杂化？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -2914,7 +2816,6 @@
       "after": {
         "qid": "Q33",
         "question_en": "What confounders complicate the association between prenatal paracetamol and neurodevelopment?",
-        "question_zh": "哪些混杂因素使产前对乙酰氨基酚与神经发育的关联复杂化？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -2958,7 +2859,6 @@
     {
       "qid": "Q34",
       "question_en": "Is there a dose-response relationship for prenatal paracetamol exposure and neurodevelopmental outcomes?",
-      "question_zh": "产前对乙酰氨基酚暴露与神经发育结局之间是否存在剂量-反应关系？",
       "issue_categories": [],
       "explanation_zh": "原答案与证据一致，保留剂量趋势并保留无法排除混杂，不提供未报告的剂量阈值。",
       "human_review": "□ 通过　□ 需修改（改什么：________）",
@@ -2966,7 +2866,6 @@
       "before": {
         "qid": "Q34",
         "question_en": "Is there a dose-response relationship for prenatal paracetamol exposure and neurodevelopmental outcomes?",
-        "question_zh": "产前对乙酰氨基酚暴露与神经发育结局之间是否存在剂量-反应关系？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -2986,7 +2885,6 @@
       "after": {
         "qid": "Q34",
         "question_en": "Is there a dose-response relationship for prenatal paracetamol exposure and neurodevelopmental outcomes?",
-        "question_zh": "产前对乙酰氨基酚暴露与神经发育结局之间是否存在剂量-反应关系？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -3025,7 +2923,6 @@
     {
       "qid": "Q35",
       "question_en": "What mitochondrial mechanism is proposed for paracetamol's neurodevelopmental effects?",
-      "question_zh": "对乙酰氨基酚神经发育影响被提出的线粒体机制是什么？",
       "issue_categories": [
         "表述需收窄",
         "证据遗漏"
@@ -3036,7 +2933,6 @@
       "before": {
         "qid": "Q35",
         "question_en": "What mitochondrial mechanism is proposed for paracetamol's neurodevelopmental effects?",
-        "question_zh": "对乙酰氨基酚神经发育影响被提出的线粒体机制是什么？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3056,7 +2952,6 @@
       "after": {
         "qid": "Q35",
         "question_en": "What mitochondrial mechanism is proposed for paracetamol's neurodevelopmental effects?",
-        "question_zh": "对乙酰氨基酚神经发育影响被提出的线粒体机制是什么？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3107,7 +3002,6 @@
     {
       "qid": "Q36",
       "question_en": "How does pregnancy affect paracetamol clearance and dosing?",
-      "question_zh": "妊娠如何影响对乙酰氨基酚的清除率和给药？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -3117,7 +3011,6 @@
       "before": {
         "qid": "Q36",
         "question_en": "How does pregnancy affect paracetamol clearance and dosing?",
-        "question_zh": "妊娠如何影响对乙酰氨基酚的清除率和给药？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3137,7 +3030,6 @@
       "after": {
         "qid": "Q36",
         "question_en": "How does pregnancy affect paracetamol clearance and dosing?",
-        "question_zh": "妊娠如何影响对乙酰氨基酚的清除率和给药？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3187,7 +3079,6 @@
     {
       "qid": "Q37",
       "question_en": "How should paracetamol be dosed in neonates and infants?",
-      "question_zh": "新生儿和婴儿应如何给予对乙酰氨基酚？",
       "issue_categories": [
         "关键限定遗漏",
         "证据遗漏"
@@ -3198,7 +3089,6 @@
       "before": {
         "qid": "Q37",
         "question_en": "How should paracetamol be dosed in neonates and infants?",
-        "question_zh": "新生儿和婴儿应如何给予对乙酰氨基酚？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3218,7 +3108,6 @@
       "after": {
         "qid": "Q37",
         "question_en": "How should paracetamol be dosed in neonates and infants?",
-        "question_zh": "新生儿和婴儿应如何给予对乙酰氨基酚？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3291,7 +3180,6 @@
     {
       "qid": "Q38",
       "question_en": "Why might pediatric safety studies fail to detect neurodevelopmental effects?",
-      "question_zh": "为什么儿科安全性研究可能检测不到神经发育影响？",
       "issue_categories": [
         "范围泛化",
         "证据遗漏"
@@ -3302,7 +3190,6 @@
       "before": {
         "qid": "Q38",
         "question_en": "Why might pediatric safety studies fail to detect neurodevelopmental effects?",
-        "question_zh": "为什么儿科安全性研究可能检测不到神经发育影响？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3322,7 +3209,6 @@
       "after": {
         "qid": "Q38",
         "question_en": "Why might pediatric safety studies fail to detect neurodevelopmental effects?",
-        "question_zh": "为什么儿科安全性研究可能检测不到神经发育影响？",
         "question_type": "pregnancy_child",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3372,7 +3258,6 @@
     {
       "qid": "Q39",
       "question_en": "What is the mechanism of paracetamol's analgesic effect?",
-      "question_zh": "对乙酰氨基酚镇痛作用的机制是什么？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -3382,7 +3267,6 @@
       "before": {
         "qid": "Q39",
         "question_en": "What is the mechanism of paracetamol's analgesic effect?",
-        "question_zh": "对乙酰氨基酚镇痛作用的机制是什么？",
         "question_type": "mechanism",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3402,7 +3286,6 @@
       "after": {
         "qid": "Q39",
         "question_en": "What is the mechanism of paracetamol's analgesic effect?",
-        "question_zh": "对乙酰氨基酚镇痛作用的机制是什么？",
         "question_type": "mechanism",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -3486,7 +3369,6 @@
     {
       "qid": "Q40",
       "question_en": "Is paracetamol an anti-inflammatory drug?",
-      "question_zh": "对乙酰氨基酚是抗炎药吗？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -3496,7 +3378,6 @@
       "before": {
         "qid": "Q40",
         "question_en": "Is paracetamol an anti-inflammatory drug?",
-        "question_zh": "对乙酰氨基酚是抗炎药吗？",
         "question_type": "mechanism",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -3516,7 +3397,6 @@
       "after": {
         "qid": "Q40",
         "question_en": "Is paracetamol an anti-inflammatory drug?",
-        "question_zh": "对乙酰氨基酚是抗炎药吗？",
         "question_type": "mechanism",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -3579,7 +3459,6 @@
     {
       "qid": "Q41",
       "question_en": "What roles do cannabinoid, TRPV1 and serotonergic pathways play in paracetamol analgesia?",
-      "question_zh": "大麻素、TRPV1 和 5-羟色胺通路在对乙酰氨基酚镇痛中起什么作用？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -3589,7 +3468,6 @@
       "before": {
         "qid": "Q41",
         "question_en": "What roles do cannabinoid, TRPV1 and serotonergic pathways play in paracetamol analgesia?",
-        "question_zh": "大麻素、TRPV1 和 5-羟色胺通路在对乙酰氨基酚镇痛中起什么作用？",
         "question_type": "mechanism",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -3609,7 +3487,6 @@
       "after": {
         "qid": "Q41",
         "question_en": "What roles do cannabinoid, TRPV1 and serotonergic pathways play in paracetamol analgesia?",
-        "question_zh": "大麻素、TRPV1 和 5-羟色胺通路在对乙酰氨基酚镇痛中起什么作用？",
         "question_type": "mechanism",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -3664,7 +3541,6 @@
     {
       "qid": "Q42",
       "question_en": "What is the evidence for COX-2 selectivity of paracetamol?",
-      "question_zh": "对乙酰氨基酚对 COX-2 选择性的证据如何？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -3674,7 +3550,6 @@
       "before": {
         "qid": "Q42",
         "question_en": "What is the evidence for COX-2 selectivity of paracetamol?",
-        "question_zh": "对乙酰氨基酚对 COX-2 选择性的证据如何？",
         "question_type": "mechanism",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -3694,7 +3569,6 @@
       "after": {
         "qid": "Q42",
         "question_en": "What is the evidence for COX-2 selectivity of paracetamol?",
-        "question_zh": "对乙酰氨基酚对 COX-2 选择性的证据如何？",
         "question_type": "mechanism",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -3744,7 +3618,6 @@
     {
       "qid": "Q43",
       "question_en": "What remains unknown about how paracetamol works?",
-      "question_zh": "关于对乙酰氨基酚的作用机制还有哪些未知？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -3754,7 +3627,6 @@
       "before": {
         "qid": "Q43",
         "question_en": "What remains unknown about how paracetamol works?",
-        "question_zh": "关于对乙酰氨基酚的作用机制还有哪些未知？",
         "question_type": "mechanism",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -3774,7 +3646,6 @@
       "after": {
         "qid": "Q43",
         "question_en": "What remains unknown about how paracetamol works?",
-        "question_zh": "关于对乙酰氨基酚的作用机制还有哪些未知？",
         "question_type": "mechanism",
         "difficulty": "hard",
         "should_abstain": "0",
@@ -3819,7 +3690,6 @@
     {
       "qid": "Q44",
       "question_en": "What is the oral bioavailability and plasma half-life of paracetamol?",
-      "question_zh": "对乙酰氨基酚的口服生物利用度和血浆半衰期是多少？",
       "issue_categories": [
         "证据遗漏",
         "字段标注"
@@ -3830,7 +3700,6 @@
       "before": {
         "qid": "Q44",
         "question_en": "What is the oral bioavailability and plasma half-life of paracetamol?",
-        "question_zh": "对乙酰氨基酚的口服生物利用度和血浆半衰期是多少？",
         "question_type": "pharmacokinetics",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -3850,7 +3719,6 @@
       "after": {
         "qid": "Q44",
         "question_en": "What is the oral bioavailability and plasma half-life of paracetamol?",
-        "question_zh": "对乙酰氨基酚的口服生物利用度和血浆半衰期是多少？",
         "question_type": "pharmacokinetics",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -3905,7 +3773,6 @@
     {
       "qid": "Q45",
       "question_en": "What are the main metabolic pathways of paracetamol?",
-      "question_zh": "对乙酰氨基酚的主要代谢途径有哪些？",
       "issue_categories": [
         "表述需收窄",
         "证据遗漏",
@@ -3917,7 +3784,6 @@
       "before": {
         "qid": "Q45",
         "question_en": "What are the main metabolic pathways of paracetamol?",
-        "question_zh": "对乙酰氨基酚的主要代谢途径有哪些？",
         "question_type": "pharmacokinetics",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -3937,7 +3803,6 @@
       "after": {
         "qid": "Q45",
         "question_en": "What are the main metabolic pathways of paracetamol?",
-        "question_zh": "对乙酰氨基酚的主要代谢途径有哪些？",
         "question_type": "pharmacokinetics",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -3988,7 +3853,6 @@
     {
       "qid": "Q46",
       "question_en": "What protein adducts form during therapeutic paracetamol dosing?",
-      "question_zh": "治疗剂量对乙酰氨基酚会形成哪些蛋白加合物？",
       "issue_categories": [
         "关键条件遗漏",
         "证据遗漏",
@@ -4000,7 +3864,6 @@
       "before": {
         "qid": "Q46",
         "question_en": "What protein adducts form during therapeutic paracetamol dosing?",
-        "question_zh": "治疗剂量对乙酰氨基酚会形成哪些蛋白加合物？",
         "question_type": "pharmacokinetics",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4020,7 +3883,6 @@
       "after": {
         "qid": "Q46",
         "question_en": "What protein adducts form during therapeutic paracetamol dosing?",
-        "question_zh": "治疗剂量对乙酰氨基酚会形成哪些蛋白加合物？",
         "question_type": "pharmacokinetics",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4086,7 +3948,6 @@
     {
       "qid": "Q47",
       "question_en": "Which drug interactions with paracetamol are clinically important?",
-      "question_zh": "对乙酰氨基酚有哪些有临床意义的药物相互作用？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -4096,7 +3957,6 @@
       "before": {
         "qid": "Q47",
         "question_en": "Which drug interactions with paracetamol are clinically important?",
-        "question_zh": "对乙酰氨基酚有哪些有临床意义的药物相互作用？",
         "question_type": "pharmacokinetics",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4116,7 +3976,6 @@
       "after": {
         "qid": "Q47",
         "question_en": "Which drug interactions with paracetamol are clinically important?",
-        "question_zh": "对乙酰氨基酚有哪些有临床意义的药物相互作用？",
         "question_type": "pharmacokinetics",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4171,7 +4030,6 @@
     {
       "qid": "Q48",
       "question_en": "How effective is single-dose paracetamol for postoperative pain (NNT)?",
-      "question_zh": "单剂对乙酰氨基酚治疗术后疼痛的效果如何（NNT）？",
       "issue_categories": [
         "关键条件遗漏",
         "证据遗漏"
@@ -4182,7 +4040,6 @@
       "before": {
         "qid": "Q48",
         "question_en": "How effective is single-dose paracetamol for postoperative pain (NNT)?",
-        "question_zh": "单剂对乙酰氨基酚治疗术后疼痛的效果如何（NNT）？",
         "question_type": "efficacy",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -4202,7 +4059,6 @@
       "after": {
         "qid": "Q48",
         "question_en": "How effective is single-dose paracetamol for postoperative pain (NNT)?",
-        "question_zh": "单剂对乙酰氨基酚治疗术后疼痛的效果如何（NNT）？",
         "question_type": "efficacy",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -4252,7 +4108,6 @@
     {
       "qid": "Q49",
       "question_en": "Does adding codeine to paracetamol improve postoperative analgesia?",
-      "question_zh": "对乙酰氨基酚加可待因能改善术后镇痛吗？",
       "issue_categories": [
         "比较对象混淆",
         "证据遗漏"
@@ -4263,7 +4118,6 @@
       "before": {
         "qid": "Q49",
         "question_en": "Does adding codeine to paracetamol improve postoperative analgesia?",
-        "question_zh": "对乙酰氨基酚加可待因能改善术后镇痛吗？",
         "question_type": "efficacy",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4283,7 +4137,6 @@
       "after": {
         "qid": "Q49",
         "question_en": "Does adding codeine to paracetamol improve postoperative analgesia?",
-        "question_zh": "对乙酰氨基酚加可待因能改善术后镇痛吗？",
         "question_type": "efficacy",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4333,7 +4186,6 @@
     {
       "qid": "Q50",
       "question_en": "Is intravenous paracetamol effective and well tolerated?",
-      "question_zh": "静脉对乙酰氨基酚有效且耐受良好吗？",
       "issue_categories": [
         "关键限定遗漏",
         "证据遗漏"
@@ -4344,7 +4196,6 @@
       "before": {
         "qid": "Q50",
         "question_en": "Is intravenous paracetamol effective and well tolerated?",
-        "question_zh": "静脉对乙酰氨基酚有效且耐受良好吗？",
         "question_type": "clinical_use",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4364,7 +4215,6 @@
       "after": {
         "qid": "Q50",
         "question_en": "Is intravenous paracetamol effective and well tolerated?",
-        "question_zh": "静脉对乙酰氨基酚有效且耐受良好吗？",
         "question_type": "clinical_use",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4419,7 +4269,6 @@
     {
       "qid": "Q51",
       "question_en": "How does the tramadol/paracetamol combination compare with other analgesics?",
-      "question_zh": "曲马多/对乙酰氨基酚复方与其他镇痛药相比如何？",
       "issue_categories": [
         "剂量歧义",
         "证据遗漏",
@@ -4431,7 +4280,6 @@
       "before": {
         "qid": "Q51",
         "question_en": "How does the tramadol/paracetamol combination compare with other analgesics?",
-        "question_zh": "曲马多/对乙酰氨基酚复方与其他镇痛药相比如何？",
         "question_type": "efficacy",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4451,7 +4299,6 @@
       "after": {
         "qid": "Q51",
         "question_en": "How does the tramadol/paracetamol combination compare with other analgesics?",
-        "question_zh": "曲马多/对乙酰氨基酚复方与其他镇痛药相比如何？",
         "question_type": "efficacy",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4503,7 +4350,6 @@
     {
       "qid": "Q52",
       "question_en": "Does caffeine add benefit to paracetamol, and does it increase hepatotoxicity?",
-      "question_zh": "咖啡因能增强对乙酰氨基酚疗效吗？会增加肝毒性吗？",
       "issue_categories": [
         "证据遗漏"
       ],
@@ -4513,7 +4359,6 @@
       "before": {
         "qid": "Q52",
         "question_en": "Does caffeine add benefit to paracetamol, and does it increase hepatotoxicity?",
-        "question_zh": "咖啡因能增强对乙酰氨基酚疗效吗？会增加肝毒性吗？",
         "question_type": "efficacy",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4533,7 +4378,6 @@
       "after": {
         "qid": "Q52",
         "question_en": "Does caffeine add benefit to paracetamol, and does it increase hepatotoxicity?",
-        "question_zh": "咖啡因能增强对乙酰氨基酚疗效吗？会增加肝毒性吗？",
         "question_type": "efficacy",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4588,7 +4432,6 @@
     {
       "qid": "Q53",
       "question_en": "What should anesthesiologists know about perioperative paracetamol use?",
-      "question_zh": "麻醉科医生应了解围术期对乙酰氨基酚使用的哪些要点？",
       "issue_categories": [
         "拒答误标"
       ],
@@ -4598,7 +4441,6 @@
       "before": {
         "qid": "Q53",
         "question_en": "What should anesthesiologists know about perioperative paracetamol use?",
-        "question_zh": "麻醉科医生应了解围术期对乙酰氨基酚使用的哪些要点？",
         "question_type": "clinical_use",
         "difficulty": "medium",
         "should_abstain": "1",
@@ -4618,7 +4460,6 @@
       "after": {
         "qid": "Q53",
         "question_en": "What should anesthesiologists know about perioperative paracetamol use?",
-        "question_zh": "麻醉科医生应了解围术期对乙酰氨基酚使用的哪些要点？",
         "question_type": "clinical_use",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4696,7 +4537,6 @@
     {
       "qid": "Q54",
       "question_en": "How common is analgesic self-medication among nursing students?",
-      "question_zh": "护生中镇痛药自我药疗有多常见？",
       "issue_categories": [
         "结局口径混淆",
         "证据遗漏"
@@ -4707,7 +4547,6 @@
       "before": {
         "qid": "Q54",
         "question_en": "How common is analgesic self-medication among nursing students?",
-        "question_zh": "护生中镇痛药自我药疗有多常见？",
         "question_type": "clinical_use",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -4727,7 +4566,6 @@
       "after": {
         "qid": "Q54",
         "question_en": "How common is analgesic self-medication among nursing students?",
-        "question_zh": "护生中镇痛药自我药疗有多常见？",
         "question_type": "clinical_use",
         "difficulty": "easy",
         "should_abstain": "0",
@@ -4793,7 +4631,6 @@
     {
       "qid": "Q55",
       "question_en": "What new formulations or perspectives on paracetamol are discussed?",
-      "question_zh": "文献讨论了对乙酰氨基酚的哪些新剂型或新视角？",
       "issue_categories": [
         "时态与成熟度",
         "证据遗漏"
@@ -4804,7 +4641,6 @@
       "before": {
         "qid": "Q55",
         "question_en": "What new formulations or perspectives on paracetamol are discussed?",
-        "question_zh": "文献讨论了对乙酰氨基酚的哪些新剂型或新视角？",
         "question_type": "clinical_use",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4824,7 +4660,6 @@
       "after": {
         "qid": "Q55",
         "question_en": "What new formulations or perspectives on paracetamol are discussed?",
-        "question_zh": "文献讨论了对乙酰氨基酚的哪些新剂型或新视角？",
         "question_type": "clinical_use",
         "difficulty": "medium",
         "should_abstain": "0",
@@ -4885,7 +4720,6 @@
     {
       "qid": "Q56",
       "question_en": "What is the recommended paracetamol dose in patients with severe renal impairment?",
-      "question_zh": "严重肾功能不全患者推荐的对乙酰氨基酚剂量是多少？",
       "issue_categories": [],
       "explanation_zh": "保留拒答：7002186说明肾清除但无严重肾功能不全具体推荐剂量；不能从一般PK推导给药方案。",
       "human_review": "□ 通过　□ 需修改（改什么：________）",
@@ -4893,7 +4727,6 @@
       "before": {
         "qid": "Q56",
         "question_en": "What is the recommended paracetamol dose in patients with severe renal impairment?",
-        "question_zh": "严重肾功能不全患者推荐的对乙酰氨基酚剂量是多少？",
         "question_type": "pharmacokinetics",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -4913,7 +4746,6 @@
       "after": {
         "qid": "Q56",
         "question_en": "What is the recommended paracetamol dose in patients with severe renal impairment?",
-        "question_zh": "严重肾功能不全患者推荐的对乙酰氨基酚剂量是多少？",
         "question_type": "pharmacokinetics",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -4942,7 +4774,6 @@
     {
       "qid": "Q57",
       "question_en": "Is paracetamol safe during breastfeeding?",
-      "question_zh": "哺乳期使用对乙酰氨基酚安全吗？",
       "issue_categories": [],
       "explanation_zh": "保留拒答：全库无母乳转运或哺乳婴儿暴露数据；妊娠/新生儿证据不能替代哺乳安全。",
       "human_review": "□ 通过　□ 需修改（改什么：________）",
@@ -4950,7 +4781,6 @@
       "before": {
         "qid": "Q57",
         "question_en": "Is paracetamol safe during breastfeeding?",
-        "question_zh": "哺乳期使用对乙酰氨基酚安全吗？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -4970,7 +4800,6 @@
       "after": {
         "qid": "Q57",
         "question_en": "Is paracetamol safe during breastfeeding?",
-        "question_zh": "哺乳期使用对乙酰氨基酚安全吗？",
         "question_type": "pregnancy_child",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -4994,7 +4823,6 @@
     {
       "qid": "Q58",
       "question_en": "Does paracetamol reduce the antibody response to vaccines?",
-      "question_zh": "对乙酰氨基酚会降低疫苗抗体反应吗？",
       "issue_categories": [],
       "explanation_zh": "保留拒答：全库未提供疫苗抗体应答研究；免疫稳态/PGE2讨论不能替代疫苗免疫原性结果。",
       "human_review": "□ 通过　□ 需修改（改什么：________）",
@@ -5002,7 +4830,6 @@
       "before": {
         "qid": "Q58",
         "question_en": "Does paracetamol reduce the antibody response to vaccines?",
-        "question_zh": "对乙酰氨基酚会降低疫苗抗体反应吗？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -5022,7 +4849,6 @@
       "after": {
         "qid": "Q58",
         "question_en": "Does paracetamol reduce the antibody response to vaccines?",
-        "question_zh": "对乙酰氨基酚会降低疫苗抗体反应吗？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -5046,7 +4872,6 @@
     {
       "qid": "Q59",
       "question_en": "What is the cost-effectiveness of intravenous versus oral paracetamol?",
-      "question_zh": "静脉与口服对乙酰氨基酚的成本效果如何？",
       "issue_categories": [],
       "explanation_zh": "保留拒答：有静脉/口服疗效背景，无两途径成本效果比较；27611037还无摘要。",
       "human_review": "□ 通过　□ 需修改（改什么：________）",
@@ -5054,7 +4879,6 @@
       "before": {
         "qid": "Q59",
         "question_en": "What is the cost-effectiveness of intravenous versus oral paracetamol?",
-        "question_zh": "静脉与口服对乙酰氨基酚的成本效果如何？",
         "question_type": "clinical_use",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -5074,7 +4898,6 @@
       "after": {
         "qid": "Q59",
         "question_en": "What is the cost-effectiveness of intravenous versus oral paracetamol?",
-        "question_zh": "静脉与口服对乙酰氨基酚的成本效果如何？",
         "question_type": "clinical_use",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -5098,7 +4921,6 @@
     {
       "qid": "Q60",
       "question_en": "Does long-term therapeutic-dose paracetamol cause kidney disease?",
-      "question_zh": "长期治疗剂量对乙酰氨基酚会导致肾病吗？",
       "issue_categories": [
         "表述需收窄"
       ],
@@ -5108,7 +4930,6 @@
       "before": {
         "qid": "Q60",
         "question_en": "Does long-term therapeutic-dose paracetamol cause kidney disease?",
-        "question_zh": "长期治疗剂量对乙酰氨基酚会导致肾病吗？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "1",
@@ -5128,7 +4949,6 @@
       "after": {
         "qid": "Q60",
         "question_en": "Does long-term therapeutic-dose paracetamol cause kidney disease?",
-        "question_zh": "长期治疗剂量对乙酰氨基酚会导致肾病吗？",
         "question_type": "safety",
         "difficulty": "hard",
         "should_abstain": "1",

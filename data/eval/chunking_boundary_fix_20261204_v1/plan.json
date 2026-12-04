@@ -1,0 +1,46 @@
+{
+  "started_utc": "2026-12-04T12:52:15.116275+00:00",
+  "source_sha256": {
+    "data/eval/chunking_stability_20261204_v1/fixtures.json": "518b73acf1702143a43782ffb38446d89f835ff5e36f2eca279318f2d7d26679",
+    "data/eval/chunking_stability_long_facts_20261204_v2/fixtures.json": "4f1332df150144bddedb0101f24525d3d3360a1675121c8be9eb83d9e344ff05"
+  },
+  "fixed_rule": {
+    "strategy": "sentence",
+    "model_limit": 512,
+    "chunk_limit": 384,
+    "overlap": 64
+  },
+  "replay_count": 458,
+  "new_cases": {
+    "replacements": {
+      "title_initial": "Prof. K. Jones",
+      "reference": "the reviewer of Fig. S2",
+      "initial_chain": "J. R. Smith",
+      "clarification": "the observer, i.e. the investigator,",
+      "citation": "the investigator cited by Jones et al."
+    },
+    "shifts": [
+      3,
+      11,
+      19,
+      37,
+      71,
+      133,
+      251
+    ],
+    "formats": [
+      "flat",
+      "wrap53",
+      "crlf53"
+    ],
+    "count": 105
+  },
+  "decision": "retain failures; do not tune chunk sizes or enable production; cross-sentence risks reported separately",
+  "historical_source_sha256": {
+    "scripts/replay_chunking_boundary_fix.py": "25548c1e4b8421b0c8b456d1e7c089e41f548407e54f6c723e438eb70b756a81",
+    "scripts/validate_chunking_stability.py": "3dc34e09c1eaf9525acfb898e9f1a9efc6671ccc992ce1468f95c2de72fd101a",
+    "src/retrieval/chunking_experiment.py": "51a6fc80df77bf1c49bf873d80827f59e1a2a60cd75064de6948076f25107eb9",
+    "src/retrieval/text_boundaries.py": "6422ebc370701369099e0935d26d29fad77e38be338985fb1858da8194174347"
+  },
+  "archive_note": "English-only historical extract, 2026-12-04. Retained query scores and rankings are unchanged. No new model run is implied. historical_source_sha256 records original run hashes for sources edited since that run; source_sha256 covers unchanged dependencies only. selected_dev_sha256, where present, describes the retained English question schema."
+}

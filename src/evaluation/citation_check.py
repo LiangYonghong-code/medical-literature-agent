@@ -5,12 +5,18 @@ from __future__ import annotations
 import re
 
 # 兼容 "PMID: 12345678"、"PMID 12345678"、"PMID：12345678"（中文冒号）等写法
-_PMID_PATTERN = re.compile(r"PMID\s*[:：]?\s*(\d{4,9})", re.IGNORECASE)
+_PMID_PATTERN = re.compile(
+    r"\bPMIDs?\s*[:：]?\s*(\d{1,9}(?!\d)(?:\s*[,;，；]\s*\d{1,9}(?!\d))*)",
+    re.IGNORECASE,
+)
 
 
 def extract_citations(answer: str) -> list[str]:
     """按出现顺序提取回答中的 PMID，重复的只保留第一次。"""
-    return list(dict.fromkeys(_PMID_PATTERN.findall(answer)))
+    return list(dict.fromkeys(
+        pmid for group in _PMID_PATTERN.findall(answer)
+        for pmid in re.findall(r"\d+", group)
+    ))
 
 
 def check_citations(

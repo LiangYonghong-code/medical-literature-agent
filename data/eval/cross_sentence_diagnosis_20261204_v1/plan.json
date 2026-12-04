@@ -1,0 +1,65 @@
+{
+  "started_utc": "2026-12-04T13:17:00.678277+00:00",
+  "source_sha256": {
+    "src/retrieval/text_boundaries.py": "bd2833992080290720752a46e90b67199ca9ed57a45461f2a25cee865d667393",
+    "src/retrieval/bm25.py": "9398e091340035ee44dcc4b6c3853bd781e75c2a9a067cdbacdf6c734ac72473",
+    "src/retrieval/hybrid.py": "6261160204f3bae1271033c0e8eb26885ef2dea31f41a6d509273879786eac5c",
+    "data/raw/pubmed_articles.json": "34b5b5c143500f70c99a1e43631463653b4df2d174ecea3bfb3dbfce627c253c",
+    "data/eval/chunking_boundary_fix_20261204_v2/fixtures.json": "e269c71c5c5cdbe91e68b299ef4ff796ad5f2dd1fb16eb23af2699032f86460d"
+  },
+  "queries": {
+    "population": "Which population was eligible for the compound ALPHA comparison?",
+    "result": "Did compound ALPHA at 10 mg improve endpoint X compared with control after 24 hours?",
+    "joint": "Did compound ALPHA at 10 mg improve endpoint X compared with control after 24 hours in adults?"
+  },
+  "fixtures": [
+    "long_cross_sentence-0",
+    "long_cross_sentence-4",
+    "long_cross_sentence-8",
+    "long_cross_sentence-12",
+    "long_cross_sentence-16",
+    "long_cross_sentence-20",
+    "long_cross_sentence-24",
+    "long_cross_sentence-28",
+    "long_cross_sentence-32",
+    "long_cross_sentence-36",
+    "long_cross_sentence-40",
+    "long_cross_sentence-44",
+    "long_cross_sentence-48",
+    "long_cross_sentence-52",
+    "long_cross_sentence-56",
+    "long_cross_sentence-60",
+    "long_cross_sentence-64",
+    "long_cross_sentence-68",
+    "long_cross_sentence-72",
+    "long_cross_sentence-76",
+    "long_cross_sentence-120",
+    "long_cross_sentence-240"
+  ],
+  "fixed": {
+    "model": "BAAI/bge-small-en-v1.5",
+    "chunk_limit": 384,
+    "overlap": 64,
+    "dense_aggregation": "max per document",
+    "alpha": 0.6,
+    "k": 5
+  },
+  "design": "Each positional variant separately competes with the same 50 existing documents; never with its 21 duplicates.",
+  "diagnostic_only": "Encode the joint fact separately for similarity inspection, never add it to the candidate pool.",
+  "limits": "Authored questions, synthetic ALPHA facts, weak background negatives; no retrieval-generalization or answer-accuracy claim.",
+  "excluded": [
+    "API",
+    "new answers",
+    "sealed test",
+    "chunker changes",
+    "default pipeline changes"
+  ],
+  "historical_source_sha256": {
+    "scripts/diagnose_cross_sentence_context.py": "ab4fb8398d9f543df29d0ec34768f27b341945f904f4f5e384d68084c1983486",
+    "scripts/validate_chunking_stability.py": "3dc34e09c1eaf9525acfb898e9f1a9efc6671ccc992ce1468f95c2de72fd101a",
+    "src/retrieval/chunking_experiment.py": "51a6fc80df77bf1c49bf873d80827f59e1a2a60cd75064de6948076f25107eb9",
+    "src/pipeline.py": "aeaed14b5439ef969d1b1729dd35b7a53911f9b3802525355e4ea105869c66b4",
+    "data/eval/chunking_boundary_fix_20261204_v2/report.json": "4ee1daaa7fec4ba93faa8ed2ec87b297e4e4f986097fd25704ce2b29cec27712"
+  },
+  "archive_note": "English-only historical extract, 2026-12-04. Retained query scores and rankings are unchanged. No new model run is implied. historical_source_sha256 records original run hashes for sources edited since that run; source_sha256 covers unchanged dependencies only. selected_dev_sha256, where present, describes the retained English question schema."
+}

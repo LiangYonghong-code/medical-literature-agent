@@ -1,0 +1,9 @@
+{
+  "hashes_match": true,
+  "case_count": 348,
+  "summary_groups_recomputed": 12,
+  "integrity_failed_cases": [],
+  "single_sentence_failed_cases": [],
+  "incomplete_probe_examples": [],
+  "limits": "Recomputes spans and counts; does not independently rerun tokenizer or measure retrieval accuracy."
+}

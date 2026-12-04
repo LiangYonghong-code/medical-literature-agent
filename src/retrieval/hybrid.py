@@ -29,3 +29,29 @@ def fuse_scores(dense_scores: list[float], bm25_scores: list[float],
 def top_k(scores: list[float], k: int) -> list[int]:
     """返回分数最高的 k 个下标（同分时保持原顺序，稳定排序）。"""
     return sorted(range(len(scores)), key=lambda i: -scores[i])[:k]
+
+
+def merge_query_rankings(rankings: list[list[dict]], k: int) -> list[dict]:
+    """Merge full rankings from equivalent queries; keep each PMID only once.
+
+    Sort by best rank, then rank sum, then PMID for a deterministic tie break.
+    Keep component scores from the query giving the best rank; they are not a
+    cross-query aggregate score. Every branch must rank the same corpus.
+    """
+    if not rankings:
+        return []
+    maps = [{str(doc["pmid"]): (rank, doc) for rank, doc in enumerate(docs, 1)}
+            for docs in rankings]
+    ids = set(maps[0])
+    if any(len(m) != len(docs) or set(m) != ids for m, docs in zip(maps, rankings)):
+        raise ValueError("Query rankings must contain the same unique PMIDs")
+    merged = []
+    for pmid in ids:
+        ranks = [m[pmid][0] for m in maps]
+        best_query = min(range(len(ranks)), key=lambda i: ranks[i])
+        doc = dict(maps[best_query][pmid][1])
+        doc["query_ranks"] = ranks
+        doc["best_query_index"] = best_query
+        merged.append(doc)
+    merged.sort(key=lambda doc: (min(doc["query_ranks"]), sum(doc["query_ranks"]), str(doc["pmid"])))
+    return merged[:k]

@@ -1,0 +1,37 @@
+{
+  "started_utc": "2026-12-04T13:55:27.971739+00:00",
+  "source_sha256": {
+    "src/service.py": "a65d2a89e25a010b81a6c8ca0783b65dd49b5aba7e54d7635d67066cffed8fda",
+    "src/retrieval/chunking_experiment.py": "6edfa527a6370a54538b06c8df7bf9fb6453b5be6168ab8b146af769af5d3e99",
+    "src/retrieval/text_boundaries.py": "bd2833992080290720752a46e90b67199ca9ed57a45461f2a25cee865d667393",
+    "src/retrieval/bm25.py": "9398e091340035ee44dcc4b6c3853bd781e75c2a9a067cdbacdf6c734ac72473",
+    "src/retrieval/hybrid.py": "6261160204f3bae1271033c0e8eb26885ef2dea31f41a6d509273879786eac5c",
+    "src/retrieval/query_expansion.py": "bb2f14f2ac2005029ac94f430969005ecfe45832df218e243c87b0e69f3caaa8",
+    "src/evaluation/metrics.py": "34d2f971d346d33ad6e57ce7d57943ac1eabaec31fb14e7a4eee70869c5ea9e3",
+    "data/raw/pubmed_articles.json": "34b5b5c143500f70c99a1e43631463653b4df2d174ecea3bfb3dbfce627c253c",
+    "data/gold_set/split_v1.csv": "126a96f76b9517f14bfac06a260ecea32b028d56674aca54575fdc8a177bac13"
+  },
+  "selected_dev_sha256": "67abfde7d4c2a53e2e74a7d7dca50154c834c2bd9587797398dbbd83afd6a6fd",
+  "scope": "40 English dev questions; no API or sealed test",
+  "expected_default": {
+    "chunking_strategy": "sentence",
+    "chunk_limit": 512,
+    "chunk_overlap": 64
+  },
+  "checks": [
+    "58 chunks identical to frozen experiment",
+    "real token IDs untruncated",
+    "complete source coverage",
+    "all 40 full dense/hybrid rankings identical",
+    "all document scores within 1e-5",
+    "full abstracts in actual prompt builder"
+  ],
+  "historical_source_sha256": {
+    "scripts/verify_default_sentence_chunking.py": "9eff1ed0ef252d2486d1e76ca55e6863f4bc9ca10837b452cc43e0f6569f0189",
+    "src/pipeline.py": "670a8caf3104a754c77cfdafe1234190773a5cb9db3609108a619754bd25c9e5",
+    "data/eval/chunking_size_512_dev_20261204_v1/report.json": "10daa3facae0b5a9f60c400815874abca1bba82b3ace5c1e96649dadcbed668a",
+    "data/eval/chunking_size_512_dev_20261204_v1/plan.json": "98b79e53279685fa6860f7ba3b6a4e70e5a42f08a8c5ed66025bac64c041cd1d"
+  },
+  "historical_selected_dev_sha256": "d43009d43a56f624fc64d2a2208d473474485488b0978e48296d7bfc8339eb11",
+  "archive_note": "English-only historical extract, 2026-12-04. Retained query scores and rankings are unchanged. No new model run is implied. historical_source_sha256 records original run hashes for sources edited since that run; source_sha256 covers unchanged dependencies only. selected_dev_sha256, where present, describes the retained English question schema."
+}

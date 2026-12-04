@@ -269,16 +269,20 @@ def validate_evidence(
     retrieved = {str(p) for p in retrieved_pmids}
     clean: list[dict] = []
     flags: list[dict] = []
-    for ev in evidence:
+    rows: list[dict] = []
+    for source_index, ev in enumerate(evidence):
         pmid = str(ev.get("pmid", "")).strip()
         if pmid not in retrieved:
-            flags.append({"pmid": pmid, "issue": "pmid_not_retrieved"})
+            flags.append({"pmid": pmid, "issue": "pmid_not_retrieved",
+                          "source_index": source_index})
             continue
         sentence = ev.get("evidence_sentence", "") or ""
         abstract = abstract_map.get(pmid, "")
         ok = bool(sentence) and _collapse_ws(sentence) in _collapse_ws(abstract)
         if not ok:
-            flags.append({"pmid": pmid, "issue": "not_verbatim"})
+            flags.append({"pmid": pmid, "issue": "not_verbatim",
+                          "source_index": source_index, "evidence_index": len(clean)})
+        rows.append({"evidence_index": len(clean), "pmid": pmid, "verbatim_ok": ok})
         clean.append(ev)
 
     report = {
@@ -287,5 +291,6 @@ def validate_evidence(
         "n_verbatim_ok": len(clean) - sum(
             1 for f in flags if f["issue"] == "not_verbatim"),
         "flags": flags,
+        "rows": rows,
     }
     return clean, report

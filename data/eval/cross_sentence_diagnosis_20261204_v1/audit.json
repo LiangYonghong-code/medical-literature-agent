@@ -1,0 +1,9 @@
+{
+  "hashes_match": true,
+  "structural_cases": 22,
+  "observations_recomputed": 66,
+  "summary_groups_recomputed": 6,
+  "winner_selection_and_source_spans_match": true,
+  "prompt_source_blocks_match": true,
+  "limit": "Does not re-encode embeddings or evaluate generated answers."
+}

@@ -11,6 +11,15 @@ def test_extract_dedup_preserves_order():
     assert extract_citations(answer) == ["11111111", "22222222"]
 
 
+def test_grouped_pmids_are_all_checked():
+    answer = "(PMIDs: 11111111, 22222222; 33333333) and (PMID：11111111)."
+    assert extract_citations(answer) == ["11111111", "22222222", "33333333"]
+
+
+def test_does_not_extract_partial_long_numbers_or_unlabelled_numbers():
+    assert extract_citations("PMID: 1234567890 and 12345678 participants.") == []
+
+
 def test_all_valid():
     r = check_citations("A (PMID: 11111111). B (PMID: 22222222).",
                         retrieved_pmids=["11111111", "22222222", "33333333"],

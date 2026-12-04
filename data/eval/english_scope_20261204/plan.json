@@ -1,0 +1,34 @@
+{
+  "started_utc": "2026-12-04T14:09:18.135301+00:00",
+  "source_sha256": {
+    "scripts/verify_default_sentence_chunking.py": "176804d79899a856196fb5c8045244476358645c3e79c17c0a7c966447316491",
+    "scripts/dev_data.py": "3d586d041c4474878b938c9650ab39b3709ba706880e5d919410ce7221387409",
+    "src/pipeline.py": "72f6e3f181adbabe0c243953f64aae4ecd6cefe827da6cac29baf71ed53b613c",
+    "src/service.py": "a65d2a89e25a010b81a6c8ca0783b65dd49b5aba7e54d7635d67066cffed8fda",
+    "src/retrieval/chunking_experiment.py": "6edfa527a6370a54538b06c8df7bf9fb6453b5be6168ab8b146af769af5d3e99",
+    "src/retrieval/text_boundaries.py": "bd2833992080290720752a46e90b67199ca9ed57a45461f2a25cee865d667393",
+    "src/retrieval/bm25.py": "9398e091340035ee44dcc4b6c3853bd781e75c2a9a067cdbacdf6c734ac72473",
+    "src/retrieval/hybrid.py": "6261160204f3bae1271033c0e8eb26885ef2dea31f41a6d509273879786eac5c",
+    "src/retrieval/query_expansion.py": "bb2f14f2ac2005029ac94f430969005ecfe45832df218e243c87b0e69f3caaa8",
+    "src/evaluation/metrics.py": "34d2f971d346d33ad6e57ce7d57943ac1eabaec31fb14e7a4eee70869c5ea9e3",
+    "data/raw/pubmed_articles.json": "34b5b5c143500f70c99a1e43631463653b4df2d174ecea3bfb3dbfce627c253c",
+    "data/gold_set/split_v1.csv": "126a96f76b9517f14bfac06a260ecea32b028d56674aca54575fdc8a177bac13",
+    "data/eval/chunking_size_512_dev_20261204_v1/report.json": "5099bf1ca4987242cac97957485885923c350ca70e4969fa542f3a45aa154353",
+    "data/eval/chunking_size_512_dev_20261204_v1/plan.json": "e82047d43efd0bbb919154b72fd2929107588c1c96463f813baca21562311433"
+  },
+  "selected_dev_sha256": "67abfde7d4c2a53e2e74a7d7dca50154c834c2bd9587797398dbbd83afd6a6fd",
+  "scope": "40 English dev questions; no API or sealed test",
+  "expected_default": {
+    "chunking_strategy": "sentence",
+    "chunk_limit": 512,
+    "chunk_overlap": 64
+  },
+  "checks": [
+    "58 chunks identical to frozen experiment",
+    "real token IDs untruncated",
+    "complete source coverage",
+    "all 40 full dense/hybrid rankings identical",
+    "all document scores within 1e-5",
+    "full abstracts in actual prompt builder"
+  ]
+}

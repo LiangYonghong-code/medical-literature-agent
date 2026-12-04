@@ -1,0 +1,46 @@
+{
+  "source_hashes_match": true,
+  "source_hash_scope": "unchanged dependencies; archived code hashes are not revalidated",
+  "source_spans_and_coverage_pass": true,
+  "chunk_limit": 384,
+  "model_limit": 512,
+  "bm25_unchanged": true,
+  "record_count": 40,
+  "aggregate_groups_recomputed": 12,
+  "gold_piece_count": 137,
+  "missing_pieces": {
+    "token_384_64": 0,
+    "sentence_384_upto64": 0,
+    "baseline_truncated": 21
+  },
+  "max_unchanged_document_dense_roundoff": 1.1920928955078125e-07,
+  "long_document_chunk_counts": {
+    "token_384_64": {
+      "37683599": 2,
+      "29473717": 5,
+      "35175416": 2,
+      "3552585": 2,
+      "10796810": 3,
+      "10759684": 2
+    },
+    "sentence_384_upto64": {
+      "37683599": 2,
+      "29473717": 5,
+      "35175416": 2,
+      "3552585": 2,
+      "10796810": 3,
+      "10759684": 2
+    }
+  },
+  "boundary_counts": {
+    "token_384_64": {
+      "unchanged": 44,
+      "token": 16
+    },
+    "sentence_384_upto64": {
+      "unchanged": 44,
+      "sentence": 10,
+      "document_end": 6
+    }
+  }
+}

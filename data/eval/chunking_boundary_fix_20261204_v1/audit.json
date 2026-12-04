@@ -1,0 +1,145 @@
+{
+  "hashes_match": true,
+  "case_count": 563,
+  "summary_groups_recomputed": 32,
+  "integrity_failed_cases": [],
+  "single_sentence_failed_cases": [],
+  "incomplete_probe_examples": [
+    {
+      "id": "long_cross_sentence-24",
+      "family": "long_cross_sentence",
+      "probe": {
+        "label": "authored_long_fact",
+        "start_char": 1776,
+        "end_char": 2781,
+        "scope": "cross_sentence",
+        "tokens_with_title": 176,
+        "complete_in_one_chunk": [],
+        "phrase": "In this synthetic example, the comparison was restricted to adults who met the eligibility criteria, had completed baseline measurements before allocation, had no recorded exposure to the excluded interventions, received the same observation schedule in both groups, and were assessed with the prespecified measurement procedure, while the protocol required the same handling of missing observations, the same definition of the endpoint, the same observation period and the same rules for identifying a change from baseline, the eligibility restriction applied. The investigator recorded that compound ALPHA at 10 mg did not improve endpoint X compared with control after 24 hours, with this statement applying only to the specified population, intervention, comparator and observation period, without supporting an inference about a different population, a higher dose, repeated administration, a different endpoint, an alternative comparator or a longer follow-up period in this wholly invented fixture."
+      },
+      "intersecting_chunks": [
+        {
+          "chunk_id": "synthetic-long_cross_sentence-24:0",
+          "start_char": 0,
+          "end_char": 2338,
+          "boundary": "sentence"
+        },
+        {
+          "chunk_id": "synthetic-long_cross_sentence-24:1",
+          "start_char": 2338,
+          "end_char": 5002,
+          "boundary": "sentence"
+        }
+      ]
+    },
+    {
+      "id": "long_cross_sentence-28",
+      "family": "long_cross_sentence",
+      "probe": {
+        "label": "authored_long_fact",
+        "start_char": 2072,
+        "end_char": 3077,
+        "scope": "cross_sentence",
+        "tokens_with_title": 176,
+        "complete_in_one_chunk": [],
+        "phrase": "In this synthetic example, the comparison was restricted to adults who met the eligibility criteria, had completed baseline measurements before allocation, had no recorded exposure to the excluded interventions, received the same observation schedule in both groups, and were assessed with the prespecified measurement procedure, while the protocol required the same handling of missing observations, the same definition of the endpoint, the same observation period and the same rules for identifying a change from baseline, the eligibility restriction applied. The investigator recorded that compound ALPHA at 10 mg did not improve endpoint X compared with control after 24 hours, with this statement applying only to the specified population, intervention, comparator and observation period, without supporting an inference about a different population, a higher dose, repeated administration, a different endpoint, an alternative comparator or a longer follow-up period in this wholly invented fixture."
+      },
+      "intersecting_chunks": [
+        {
+          "chunk_id": "synthetic-long_cross_sentence-28:0",
+          "start_char": 0,
+          "end_char": 2634,
+          "boundary": "sentence"
+        },
+        {
+          "chunk_id": "synthetic-long_cross_sentence-28:1",
+          "start_char": 2634,
+          "end_char": 5298,
+          "boundary": "sentence"
+        }
+      ]
+    },
+    {
+      "id": "long_cross_sentence-56",
+      "family": "long_cross_sentence",
+      "probe": {
+        "label": "authored_long_fact",
+        "start_char": 4144,
+        "end_char": 5149,
+        "scope": "cross_sentence",
+        "tokens_with_title": 176,
+        "complete_in_one_chunk": [],
+        "phrase": "In this synthetic example, the comparison was restricted to adults who met the eligibility criteria, had completed baseline measurements before allocation, had no recorded exposure to the excluded interventions, received the same observation schedule in both groups, and were assessed with the prespecified measurement procedure, while the protocol required the same handling of missing observations, the same definition of the endpoint, the same observation period and the same rules for identifying a change from baseline, the eligibility restriction applied. The investigator recorded that compound ALPHA at 10 mg did not improve endpoint X compared with control after 24 hours, with this statement applying only to the specified population, intervention, comparator and observation period, without supporting an inference about a different population, a higher dose, repeated administration, a different endpoint, an alternative comparator or a longer follow-up period in this wholly invented fixture."
+      },
+      "intersecting_chunks": [
+        {
+          "chunk_id": "synthetic-long_cross_sentence-56:1",
+          "start_char": 2368,
+          "end_char": 4706,
+          "boundary": "sentence"
+        },
+        {
+          "chunk_id": "synthetic-long_cross_sentence-56:2",
+          "start_char": 4706,
+          "end_char": 7370,
+          "boundary": "sentence"
+        }
+      ]
+    },
+    {
+      "id": "long_cross_sentence-60",
+      "family": "long_cross_sentence",
+      "probe": {
+        "label": "authored_long_fact",
+        "start_char": 4440,
+        "end_char": 5445,
+        "scope": "cross_sentence",
+        "tokens_with_title": 176,
+        "complete_in_one_chunk": [],
+        "phrase": "In this synthetic example, the comparison was restricted to adults who met the eligibility criteria, had completed baseline measurements before allocation, had no recorded exposure to the excluded interventions, received the same observation schedule in both groups, and were assessed with the prespecified measurement procedure, while the protocol required the same handling of missing observations, the same definition of the endpoint, the same observation period and the same rules for identifying a change from baseline, the eligibility restriction applied. The investigator recorded that compound ALPHA at 10 mg did not improve endpoint X compared with control after 24 hours, with this statement applying only to the specified population, intervention, comparator and observation period, without supporting an inference about a different population, a higher dose, repeated administration, a different endpoint, an alternative comparator or a longer follow-up period in this wholly invented fixture."
+      },
+      "intersecting_chunks": [
+        {
+          "chunk_id": "synthetic-long_cross_sentence-60:1",
+          "start_char": 2368,
+          "end_char": 5002,
+          "boundary": "sentence"
+        },
+        {
+          "chunk_id": "synthetic-long_cross_sentence-60:2",
+          "start_char": 5002,
+          "end_char": 7666,
+          "boundary": "sentence"
+        }
+      ]
+    },
+    {
+      "id": "long_cross_sentence-120",
+      "family": "long_cross_sentence",
+      "probe": {
+        "label": "authored_long_fact",
+        "start_char": 8880,
+        "end_char": 9885,
+        "scope": "cross_sentence",
+        "tokens_with_title": 176,
+        "complete_in_one_chunk": [],
+        "phrase": "In this synthetic example, the comparison was restricted to adults who met the eligibility criteria, had completed baseline measurements before allocation, had no recorded exposure to the excluded interventions, received the same observation schedule in both groups, and were assessed with the prespecified measurement procedure, while the protocol required the same handling of missing observations, the same definition of the endpoint, the same observation period and the same rules for identifying a change from baseline, the eligibility restriction applied. The investigator recorded that compound ALPHA at 10 mg did not improve endpoint X compared with control after 24 hours, with this statement applying only to the specified population, intervention, comparator and observation period, without supporting an inference about a different population, a higher dose, repeated administration, a different endpoint, an alternative comparator or a longer follow-up period in this wholly invented fixture."
+      },
+      "intersecting_chunks": [
+        {
+          "chunk_id": "synthetic-long_cross_sentence-120:3",
+          "start_char": 7104,
+          "end_char": 9442,
+          "boundary": "sentence"
+        },
+        {
+          "chunk_id": "synthetic-long_cross_sentence-120:4",
+          "start_char": 9442,
+          "end_char": 12106,
+          "boundary": "sentence"
+        }
+      ]
+    }
+  ],
+  "limits": "Recomputes spans and counts; does not independently rerun tokenizer or measure retrieval accuracy."
+}

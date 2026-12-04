@@ -1,0 +1,11 @@
+{
+  "identical_fixture_records_except_timing": 563,
+  "final_sentence_chunks_equal_dev_run": 60,
+  "dev_top5_rankings_equal_pre_fix": 80,
+  "dev_full_rankings_equal_pre_fix": 77,
+  "dev_ranking_count": 80,
+  "single_run_validation_seconds_before": 228.2743914599996,
+  "single_run_validation_seconds_after": 20.485276261973922,
+  "timing_scope": "Includes duplicate splitting and tokenizer integrity checks; not query latency or a controlled benchmark.",
+  "archive_note": "English-only historical extract, 2026-12-04. Retained query scores and rankings are unchanged. No new model run is implied. historical_source_sha256 records original run hashes for sources edited since that run; source_sha256 covers unchanged dependencies only. selected_dev_sha256, where present, describes the retained English question schema."
+}

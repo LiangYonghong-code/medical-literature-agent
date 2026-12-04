@@ -1,0 +1,55 @@
+{
+  "started_utc": "2026-12-04T12:41:16.169418+00:00",
+  "source_sha256": {},
+  "fixed_rule": {
+    "strategy": "sentence",
+    "model_limit": 512,
+    "chunk_limit": 384,
+    "overlap": 64
+  },
+  "reason_for_followup": "Short facts in v1 are shorter than overlap; stronger boundary tests are needed.",
+  "synthetic_shifts_in_filler_sentences": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    36,
+    40,
+    44,
+    48,
+    52,
+    56,
+    60,
+    64,
+    68,
+    72,
+    76,
+    120,
+    240
+  ],
+  "total_filler_sentences": 300,
+  "families": [
+    "long_plain",
+    "long_abbreviation",
+    "long_hard_wrap",
+    "long_lowercase",
+    "long_cross_sentence"
+  ],
+  "gates": [
+    "source integrity",
+    "each single-sentence fact of >64 and <=384 tokens including title fits some chunk"
+  ],
+  "scope": "authored synthetic stress fixtures; not medical evidence or generalization accuracy",
+  "decision": "record all outcomes; do not alter splitter or tune sizes; no test/API/runtime changes",
+  "historical_source_sha256": {
+    "scripts/validate_chunking_long_facts.py": "b3482a2fcbd23bc671b89675a0aefb556a3e82b46d47d065e738d084d9b0a29d",
+    "scripts/validate_chunking_stability.py": "56c590a7b66b5356b35b1a38830edb227bd6f510318cc503935e6330314c92f3",
+    "src/retrieval/chunking_experiment.py": "575594bcbf756244cb94768cb14455ef0d93c1f614d762153cb9bdfd17b50c43"
+  },
+  "archive_note": "English-only historical extract, 2026-12-04. Retained query scores and rankings are unchanged. No new model run is implied. historical_source_sha256 records original run hashes for sources edited since that run; source_sha256 covers unchanged dependencies only. selected_dev_sha256, where present, describes the retained English question schema."
+}

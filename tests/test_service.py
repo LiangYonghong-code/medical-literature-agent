@@ -5,9 +5,13 @@ from src import service
 
 class FakePipeline:
     def answer(self, question, qid=None):
-        return {"question": question, "qid": qid, "answer_status": "answered"}
+        return {"question": question, "qid": qid, "answer_status": "answered",
+                "retrieved_articles": self._articles()}
 
     def retrieve(self, question, k=None, expand=True):
+        raise AssertionError("Service must not run retrieval a second time")
+
+    def _articles(self):
         return [{
             "pmid": 12345678,  # 故意给 int，检查 _slim_article 会转成字符串
             "title": "Fake title",
@@ -46,8 +50,9 @@ def test_create_pipeline_forwards_settings(monkeypatch):
             captured.update(kwargs)
 
     monkeypatch.setattr(service, "LiteratureQAPipeline", FakeConstructor)
-    service.create_pipeline(retrieval_mode="dense", k=3)
+    service.create_pipeline(retrieval_mode="dense", k=3, alias_expansion=True)
 
     assert captured["retrieval_mode"] == "dense"
     assert captured["k"] == 3
     assert captured["alpha"] == service.DEFAULT_ALPHA
+    assert captured["alias_expansion"] is True

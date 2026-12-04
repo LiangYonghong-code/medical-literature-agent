@@ -1,0 +1,102 @@
+{
+  "report_sha256": {
+    "data\\eval\\chunking_size_384_dev_20261204_v1\\report.json": "07b64a3974811e6a6ef935b5abbd59b89281a52499c8008d0635e89ffca1057e",
+    "data\\eval\\chunking_size_512_dev_20261204_v1\\report.json": "5099bf1ca4987242cac97957485885923c350ca70e4969fa542f3a45aa154353"
+  },
+  "same_queries_gold_sources_and_baseline": true,
+  "only_fixed_setting_changed": "chunk_limit",
+  "384_matches_prior_ranking_count": 240,
+  "512_methods_identical_top5_hybrid_rankings": 36,
+  "512_methods_identical_full_hybrid_rankings": 1,
+  "query_condition_count": 40,
+  "max_new_chunk_tokens": {
+    "384": {
+      "token_384_64": 384,
+      "sentence_384_upto64": 384
+    },
+    "512": {
+      "token_512_64": 512,
+      "sentence_512_upto64": 502
+    }
+  },
+  "hybrid_top5": [
+    {
+      "language": "original_english",
+      "strategy": "token_384_64",
+      "branch": "hybrid",
+      "k": 5,
+      "n": 35,
+      "hit_count": 34,
+      "mean_recall": 0.9219047619047619,
+      "mrr": 0.8176190476190476,
+      "gold_gained_qids_at5": [],
+      "gold_lost_qids_at5": [
+        "Q53"
+      ]
+    },
+    {
+      "language": "original_english",
+      "strategy": "sentence_384_upto64",
+      "branch": "hybrid",
+      "k": 5,
+      "n": 35,
+      "hit_count": 34,
+      "mean_recall": 0.9314285714285715,
+      "mrr": 0.8142857142857143,
+      "gold_gained_qids_at5": [
+        "Q13"
+      ],
+      "gold_lost_qids_at5": [
+        "Q53"
+      ]
+    },
+    {
+      "language": "original_english",
+      "strategy": "baseline_truncated",
+      "branch": "hybrid",
+      "k": 5,
+      "n": 35,
+      "hit_count": 35,
+      "mean_recall": 0.9361904761904761,
+      "mrr": 0.8152380952380953,
+      "gold_gained_qids_at5": [],
+      "gold_lost_qids_at5": []
+    },
+    {
+      "language": "original_english",
+      "strategy": "token_512_64",
+      "branch": "hybrid",
+      "k": 5,
+      "n": 35,
+      "hit_count": 35,
+      "mean_recall": 0.9361904761904761,
+      "mrr": 0.8566666666666667,
+      "gold_gained_qids_at5": [],
+      "gold_lost_qids_at5": []
+    },
+    {
+      "language": "original_english",
+      "strategy": "sentence_512_upto64",
+      "branch": "hybrid",
+      "k": 5,
+      "n": 35,
+      "hit_count": 35,
+      "mean_recall": 0.9361904761904761,
+      "mrr": 0.8566666666666667,
+      "gold_gained_qids_at5": [],
+      "gold_lost_qids_at5": []
+    },
+    {
+      "language": "original_english",
+      "strategy": "baseline_truncated",
+      "branch": "hybrid",
+      "k": 5,
+      "n": 35,
+      "hit_count": 35,
+      "mean_recall": 0.9361904761904761,
+      "mrr": 0.8152380952380953,
+      "gold_gained_qids_at5": [],
+      "gold_lost_qids_at5": []
+    }
+  ]
+}

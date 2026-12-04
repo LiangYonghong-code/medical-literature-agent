@@ -25,7 +25,6 @@
 |---|---|---|---|
 | `qid` | AI 预填 | 题号，不要改 | `Q01` |
 | `question_en` | AI 预填 | 英文问题，可改 | — |
-| `question_zh` | AI 预填 | 中文问题，可改 | — |
 | `question_type` | AI 预填 | 见下方枚举 | `overdose_management` |
 | `difficulty` | AI 预填 | `easy` / `medium` / `hard` | `easy` |
 | `should_abstain` | **你确认** | `0`=语料能答；`1`=语料答不了、正确行为是拒答 | `0` |

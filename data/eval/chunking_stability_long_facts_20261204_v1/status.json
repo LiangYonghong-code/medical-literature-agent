@@ -1,0 +1,7 @@
+{
+  "status": "aborted_before_scoring",
+  "reason": "The first authored fixture measured 2972 tokens, below the predeclared minimum of 3000; construction assertion stopped the run.",
+  "scored_cases": 0,
+  "followup": "../chunking_stability_long_facts_20261204_v2",
+  "change": "Increased synthetic filler sentence count from 280 to 300. Splitter code and chunk parameters unchanged."
+}

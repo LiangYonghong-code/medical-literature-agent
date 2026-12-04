@@ -41,7 +41,7 @@
 
 ## 逐题记录
 
-### Q01 对乙酰氨基酚过量推荐什么解毒剂？应在多长时间内给药？
+### Q01 What is the recommended antidote for paracetamol overdose and how soon should it be given?
 
 - 英文问题：What is the recommended antidote for paracetamol overdose and how soon should it be given?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：表述过强、证据遗漏。
@@ -92,7 +92,7 @@ PMID 1503665 · 1992 · Recent developments in the management of paracetamol (ac
 
 > Antidotal treatment may be effective up to 10h after overdose with oral methionine or up to 24h with acetylcysteine (not 15h as previously suggested for the latter).
 
-### Q02 活性炭在对乙酰氨基酚过量治疗中起什么作用？
+### Q02 What role does activated charcoal play in treating paracetamol overdose?
 
 - 英文问题：What role does activated charcoal play in treating paracetamol overdose?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -126,7 +126,7 @@ PMID 7753607 · 1995 · [Paracetamol poisoning].
 
 > Activated charcoal should be given if less than two hours have passed since paracetamol intake.
 
-### Q03 乙酰半胱氨酸降低对乙酰氨基酚过量死亡率的证据如何？
+### Q03 What is the evidence that acetylcysteine reduces mortality in paracetamol overdose?
 
 - 英文问题：What is the evidence that acetylcysteine reduces mortality in paracetamol overdose?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -157,7 +157,7 @@ PMID 29473717 · 2018 · Interventions for paracetamol (acetaminophen) overdose.
 
 > All Trial Sequential Analyses showed lack of sufficient power.
 
-### Q04 对乙酰氨基酚过量后如何对肝毒性风险进行分层？
+### Q04 How is the risk of hepatotoxicity stratified after a paracetamol overdose?
 
 - 英文问题：How is the risk of hepatotoxicity stratified after a paracetamol overdose?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：表述过强、人工修改未完整落实。
@@ -188,7 +188,7 @@ PMID 37683599 · 2024 · Paracetamol (acetaminophen) poisoning: The early years.
 
 > It is used to guide prognosis and treatment and its predictive value could be increased by combining it with the paracetamol half-life.
 
-### Q05 对乙酰氨基酚中毒的主要临床特征有哪些？
+### Q05 What are the main clinical features of paracetamol poisoning?
 
 - 英文问题：What are the main clinical features of paracetamol poisoning?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：答案遗漏、证据遗漏、表述过强。
@@ -228,7 +228,7 @@ PMID 31713183 · 2019 · Acetaminophen poisoning-induced heart injury: a case-ba
 
 > However, the evidence for direct injury on cardiac tissue is weak.
 
-### Q06 N-乙酰半胱氨酸是如何成为对乙酰氨基酚中毒首选解毒剂的？
+### Q06 How did N-acetylcysteine become the antidote of choice for paracetamol poisoning?
 
 - 英文问题：How did N-acetylcysteine become the antidote of choice for paracetamol poisoning?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：未发现实质性问题。
@@ -257,7 +257,7 @@ PMID 37683599 · 2024 · Paracetamol (acetaminophen) poisoning: The early years.
 
 > N-acetylcysteine soon became the treatment of choice for paracetamol overdose and given early it was very effective when administered either IV or orally.
 
-### Q07 对乙酰氨基酚过量后有哪些心脏影响的报道？证据强度如何？
+### Q07 What cardiac effects have been reported after paracetamol overdose, and how strong is the evidence?
 
 - 英文问题：What cardiac effects have been reported after paracetamol overdose, and how strong is the evidence?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -286,7 +286,7 @@ PMID 31713183 · 2019 · Acetaminophen poisoning-induced heart injury: a case-ba
 
 > However, the evidence for direct injury on cardiac tissue is weak.
 
-### Q08 甲硫氨酸与乙酰半胱氨酸在过量治疗的时间窗上有何差异？
+### Q08 How do methionine and acetylcysteine differ in their treatment time windows for overdose?
 
 - 英文问题：How do methionine and acetylcysteine differ in their treatment time windows for overdose?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：表述过强。
@@ -311,7 +311,7 @@ PMID 1503665 · 1992 · Recent developments in the management of paracetamol (ac
 
 > Antidotal treatment may be effective up to 10h after overdose with oral methionine or up to 24h with acetylcysteine (not 15h as previously suggested for the latter).
 
-### Q09 文献讨论了对乙酰氨基酚中毒的哪些预防策略？
+### Q09 What prevention strategies for paracetamol poisoning are discussed in the literature?
 
 - 英文问题：What prevention strategies for paracetamol poisoning are discussed in the literature?
 - 判定：拒答；状态：verified；问题类别：未发现实质性问题。
@@ -341,7 +341,7 @@ The corpus does not report which specific prevention strategies are discussed. T
 
 > It is suggested that the incidence of serious cases of paracetamol poisoning could be reduced by simple measures.
 
-### Q10 为什么对乙酰氨基酚在治疗剂量下安全，过量中毒却常见？
+### Q10 Why is paracetamol overdose common despite its safety at therapeutic doses?
 
 - 英文问题：Why is paracetamol overdose common despite its safety at therapeutic doses?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -368,7 +368,7 @@ PMID 25690237 · 2015 · Paracetamol overdose.
 
 > Paracetamol is cheap and easy to buy over the counter, which makes it a common choice in intentional overdose.
 
-### Q11 哪些特殊人群的对乙酰氨基酚过量处理需要调整？
+### Q11 Which special populations require different management after paracetamol overdose?
 
 - 英文问题：Which special populations require different management after paracetamol overdose?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：无依据推断、答案遗漏。
@@ -411,7 +411,7 @@ PMID 1503665 · 1992 · Recent developments in the management of paracetamol (ac
 
 > Thus, acetylcysteine should be started as early as possible where treatment is indicated.
 
-### Q12 对乙酰氨基酚过量干预措施的证据有哪些局限？
+### Q12 What are the limitations of the evidence for interventions in paracetamol overdose?
 
 - 英文问题：What are the limitations of the evidence for interventions in paracetamol overdose?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：事实不准确、证据遗漏。
@@ -448,7 +448,7 @@ PMID 29473717 · 2018 · Interventions for paracetamol (acetaminophen) overdose.
 
 > Current management of paracetamol poisoning worldwide involves the administration of intravenous or oral acetylcysteine which is based mainly on observational studies.
 
-### Q13 治疗剂量下的对乙酰氨基酚有肝毒性吗？
+### Q13 Is paracetamol hepatotoxic at therapeutic doses?
 
 - 英文问题：Is paracetamol hepatotoxic at therapeutic doses?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：综合不完整、字段标注。
@@ -487,7 +487,7 @@ PMID 3552585 · 1986 · Paracetamol and phenacetin.
 
 > The most frequently reported adverse effect associated with paracetamol is hepatotoxicity, which occurs after acute overdosage (usually doses greater than 10 to 15g are needed) and, very rarely, during long term treatment with doses at the higher levels of the therapeutic range.
 
-### Q14 对乙酰氨基酚过量导致肝损伤的机制是什么？
+### Q14 What is the mechanism by which paracetamol overdose causes liver injury?
 
 - 英文问题：What is the mechanism by which paracetamol overdose causes liver injury?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：字段标注。
@@ -519,7 +519,7 @@ PMID 25429980 · 2015 · Acetaminophen/paracetamol: A history of errors, failure
 
 > The history of the discovery of paracetamol starts with an error (active against worms), continues with a false assumption (paracetamol is safer than phenacetin), describes the first side-effect 'epidemy' (phenacetin nephropathy, drug-induced interstitial nephritis) and ends with the discovery of second-generation problems due to the unavoidable production of a highly toxic metabolite of paracetamol N-acetyl-p-benzoquinone imine (NAPQI) that may cause not only ALF and kidney damage but also impaired development of the fetus and the newborn child.
 
-### Q15 谷胱甘肽耗竭在对乙酰氨基酚肝毒性中起什么作用？
+### Q15 What role does glutathione depletion play in paracetamol hepatotoxicity?
 
 - 英文问题：What role does glutathione depletion play in paracetamol hepatotoxicity?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -550,7 +550,7 @@ PMID 3552585 · 1986 · Paracetamol and phenacetin.
 
 > Overdoses of paracetamol exhaust glutathione stores, thus allowing the accumulation of this toxic metabolite which covalently binds with vital cell elements and can result in liver necrosis.
 
-### Q16 长期饮酒会增加治疗剂量对乙酰氨基酚的肝毒性风险吗？
+### Q16 Does chronic alcohol use increase the risk of hepatotoxicity at therapeutic paracetamol doses?
 
 - 英文问题：Does chronic alcohol use increase the risk of hepatotoxicity at therapeutic paracetamol doses?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -598,7 +598,7 @@ PMID 12006215 · 2002 · Alcohol exposure and paracetamol-induced hepatotoxicity
 
 > A reduced hepatic content of glutathione, required to detoxify the reactive metabolite, has been documented in chronic alcoholics, due probably to associated fasting and malnutrition, providing a metabolic basis for any possible predisposition of this group to hepatotoxicity at relatively low paracetamol doses.
 
-### Q17 对乙酰氨基酚的“治疗性意外”（治疗剂量下肝损伤）有多常见？
+### Q17 How common is therapeutic misadventure with paracetamol?
 
 - 英文问题：How common is therapeutic misadventure with paracetamol?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -630,7 +630,7 @@ PMID 15733027 · 2005 · Tolerability of paracetamol.
 
 > Hepatotoxicity has also been reported after therapeutic doses, but critical analysis indicates that most patients with alleged toxicity from therapeutic doses have taken overdoses.
 
-### Q18 将对乙酰氨基酚与肝损伤联系起来的病例对照研究有哪些局限？
+### Q18 What are the limitations of case-control studies linking paracetamol to liver injury?
 
 - 英文问题：What are the limitations of case-control studies linking paracetamol to liver injury?
 - 判定：拒答；状态：verified；问题类别：未发现实质性问题。
@@ -656,7 +656,7 @@ The corpus does not address case-control studies of liver injury specifically. T
 
 > However, associations between the use of paracetamol and gastrointestinal toxicity, as well as with chronic renal disease and asthma, are very likely to reflect biases in some case control studies. [...] In particular, such biases may be caused by the perceived high tolerability of paracetamol in these diseases.
 
-### Q19 肝功能不全会如何影响对乙酰氨基酚的药代动力学和给药？
+### Q19 How does liver impairment affect paracetamol pharmacokinetics and dosing?
 
 - 英文问题：How does liver impairment affect paracetamol pharmacokinetics and dosing?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：表述需收窄。
@@ -693,7 +693,7 @@ PMID 26460177 · 2016 · Can paracetamol (acetaminophen) be administered to pati
 
 > Specific research to improve the evidence base for prescribing paracetamol in patients with different aetiologies of chronic liver disease is needed.
 
-### Q20 某中药成分会加重对乙酰氨基酚肝毒性吗？证据等级如何？
+### Q20 Can a herbal compound worsen paracetamol hepatotoxicity, and what is the evidence level?
 
 - 英文问题：Can a herbal compound worsen paracetamol hepatotoxicity, and what is the evidence level?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：关键条件遗漏。
@@ -722,7 +722,7 @@ PMID 32634765 · 2020 · Paracetamol (acetaminophen) hepatotoxicity increases in
 
 > A significant synergistic interaction was observed at 40 mM paracetamol with 0.1 mg/ml of Psoralea (p = 0.038).
 
-### Q21 对乙酰氨基酚总体耐受性如何？严重不良事件的证据如何？
+### Q21 Is paracetamol well tolerated overall, and what does the evidence show about serious adverse events?
 
 - 英文问题：Is paracetamol well tolerated overall, and what does the evidence show about serious adverse events?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、答案遗漏。
@@ -755,7 +755,7 @@ PMID 15733027 · 2005 · Tolerability of paracetamol.
 
 > Despite metabolism of paracetamol to reactive compounds, hypersensitivity reactions are rare, although urticaria occurs in occasional patients.
 
-### Q22 非那西丁与对乙酰氨基酚毒性有什么关系？
+### Q22 How does phenacetin relate to paracetamol toxicity?
 
 - 英文问题：How does phenacetin relate to paracetamol toxicity?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、内容偏题。
@@ -787,7 +787,7 @@ PMID 7002186 · 1980 · Kinetics and metabolism of paracetamol and phenacetin.
 
 > It is extensively metabolized to paracetamol and minor metabolites are probably responsible for toxicity.
 
-### Q23 对乙酰氨基酚使用与哮喘相关吗？该关联是否具有因果性？
+### Q23 Is paracetamol use associated with asthma, and is the association causal?
 
 - 英文问题：Is paracetamol use associated with asthma, and is the association causal?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、内容混杂。
@@ -816,7 +816,7 @@ PMID 25220564 · 2015 · The association between paracetamol use and asthma: cau
 
 > There have been no randomized controlled trials of paracetamol use and the development of asthma.
 
-### Q24 对乙酰氨基酚会引起过敏性休克吗？
+### Q24 Can paracetamol cause anaphylaxis?
 
 - 英文问题：Can paracetamol cause anaphylaxis?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -861,7 +861,7 @@ PMID 9816409 · 1998 · Anaphylaxis to paracetamol.
 
 > Anaphylaxis from paracetamol is rare but has been reported.
 
-### Q25 对乙酰氨基酚报道过哪些严重皮肤不良反应？
+### Q25 Which severe cutaneous adverse reactions have been reported with paracetamol?
 
 - 英文问题：Which severe cutaneous adverse reactions have been reported with paracetamol?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -890,7 +890,7 @@ PMID 37151075 · 2024 · Paracetamol (Acetaminophen)-associated SJS, TEN, AGEP, 
 
 > At the first sign of a skin rash or other hypersensitivity reaction while taking paracetamol, patients should be told to stop taking it and see a doctor right away.
 
-### Q26 规律服用对乙酰氨基酚会升高血压吗？
+### Q26 Does regular paracetamol intake raise blood pressure?
 
 - 英文问题：Does regular paracetamol intake raise blood pressure?
 - 判定：拒答；状态：draft；问题类别：未发现实质性问题。
@@ -916,7 +916,7 @@ The corpus cannot answer this question. The only candidate record is a protocol 
 
 > However, some studies suggest that paracetamol may increase BP. [...] METHODS: To address this systematic review, a search on PubMed, Cochrane and Scopus is planned. [...] DISCUSSION: Change of BP will be assessed on patients taking paracetamol.
 
-### Q27 对乙酰氨基酚会影响精液质量或男性生育力吗？
+### Q27 Does paracetamol affect semen quality or male fertility?
 
 - 英文问题：Does paracetamol affect semen quality or male fertility?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -945,7 +945,7 @@ PMID 28752572 · 2018 · Effect of paracetamol on semen quality.
 
 > Further research, particularly clinical research, will be very important to confirm these effects.
 
-### Q28 阿司匹林敏感患者使用对乙酰氨基酚的交叉反应风险如何？
+### Q28 What is the risk of cross-reactivity in aspirin-sensitive patients?
 
 - 英文问题：What is the risk of cross-reactivity in aspirin-sensitive patients?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、综合不完整。
@@ -977,7 +977,7 @@ PMID 9357376 · 1997 · Paracetamol (acetaminophen) hypersensitivity.
 
 > BACKGROUND: Paracetamol (acetaminophen) intolerance can occur in less than 5% of aspirin-sensitive subjects as a result of inhibition of prostaglandin synthesis but hypersensitivity to paracetamol without aspirin sensitivity is rare.
 
-### Q29 孕期使用对乙酰氨基酚对母亲安全吗？
+### Q29 Is paracetamol use in pregnancy safe for the mother?
 
 - 英文问题：Is paracetamol use in pregnancy safe for the mother?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：人群外推、证据遗漏。
@@ -1009,7 +1009,7 @@ PMID 28720398 · 2017 · Perinatal and neonatal use of paracetamol for pain reli
 
 > Consequently, it is reasonable to anticipate that the analgesic effect of paracetamol will decrease faster, whereas higher doses may result in even higher oxidative toxic metabolites.
 
-### Q30 对乙酰氨基酚能提升运动表现吗？
+### Q30 Does paracetamol enhance exercise performance?
 
 - 英文问题：Does paracetamol enhance exercise performance?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：关键限定遗漏、证据遗漏、字段标注。
@@ -1046,7 +1046,7 @@ PMID 35038139 · 2022 · What is the Effect of Paracetamol (Acetaminophen) Inges
 
 > Despite these performance-enhancing effects, the aim of this article is not to promote paracetamol use, as side effects associated with its consumption and ethical aspects need to be considered before utilizing paracetamol as an ergogenic aid.
 
-### Q31 对乙酰氨基酚有哪些非医疗或非常规用途？为何值得关注？
+### Q31 What non-medical or unconventional uses of paracetamol are reported, and why are they a concern?
 
 - 英文问题：What non-medical or unconventional uses of paracetamol are reported, and why are they a concern?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -1077,7 +1077,7 @@ PMID 34455434 · 2021 · Paracetamol: unconventional uses of a well-known drug.
 
 > This review highlights the need for enhanced pharmacovigilance and surveillance of non-medical paracetamol use and raising general public awareness of its potential dangers especially in higher than recommended doses.
 
-### Q32 产前对乙酰氨基酚暴露会增加 ADHD 或自闭症风险吗？
+### Q32 Does prenatal paracetamol exposure increase the risk of ADHD or autism?
 
 - 英文问题：Does prenatal paracetamol exposure increase the risk of ADHD or autism?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、证据层级混杂。
@@ -1104,7 +1104,7 @@ PMID 34681816 · 2021 · Paracetamol (Acetaminophen) and the Developing Brain.
 
 > The data analyzed point to a dose-effect relationship but cannot fully account for unmeasured confounders, notably indication and genetic transmission.
 
-### Q33 哪些混杂因素使产前对乙酰氨基酚与神经发育的关联复杂化？
+### Q33 What confounders complicate the association between prenatal paracetamol and neurodevelopment?
 
 - 英文问题：What confounders complicate the association between prenatal paracetamol and neurodevelopment?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：人群及研究对象混淆。
@@ -1129,7 +1129,7 @@ PMID 34681816 · 2021 · Paracetamol (Acetaminophen) and the Developing Brain.
 
 > The data analyzed point to a dose-effect relationship but cannot fully account for unmeasured confounders, notably indication and genetic transmission.
 
-### Q34 产前对乙酰氨基酚暴露与神经发育结局之间是否存在剂量-反应关系？
+### Q34 Is there a dose-response relationship for prenatal paracetamol exposure and neurodevelopmental outcomes?
 
 - 英文问题：Is there a dose-response relationship for prenatal paracetamol exposure and neurodevelopmental outcomes?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：未发现实质性问题。
@@ -1154,7 +1154,7 @@ PMID 34681816 · 2021 · Paracetamol (Acetaminophen) and the Developing Brain.
 
 > The data analyzed point to a dose-effect relationship but cannot fully account for unmeasured confounders, notably indication and genetic transmission.
 
-### Q35 对乙酰氨基酚神经发育影响被提出的线粒体机制是什么？
+### Q35 What mitochondrial mechanism is proposed for paracetamol's neurodevelopmental effects?
 
 - 英文问题：What mitochondrial mechanism is proposed for paracetamol's neurodevelopmental effects?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：表述需收窄、证据遗漏。
@@ -1183,7 +1183,7 @@ PMID 40943505 · 2025 · Acetaminophen's Role in Autism and ADHD: A Mitochondria
 
 > Based on our findings, we recommend further research studying fetal mitochondria after maternal acetaminophen usage.
 
-### Q36 妊娠如何影响对乙酰氨基酚的清除率和给药？
+### Q36 How does pregnancy affect paracetamol clearance and dosing?
 
 - 英文问题：How does pregnancy affect paracetamol clearance and dosing?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1212,7 +1212,7 @@ PMID 28720398 · 2017 · Perinatal and neonatal use of paracetamol for pain reli
 
 > Therefore, most peripartal PD data relate to multimodal analgesia strategies.
 
-### Q37 新生儿和婴儿应如何给予对乙酰氨基酚？
+### Q37 How should paracetamol be dosed in neonates and infants?
 
 - 英文问题：How should paracetamol be dosed in neonates and infants?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：关键限定遗漏、证据遗漏。
@@ -1250,7 +1250,7 @@ PMID 28720398 · 2017 · Perinatal and neonatal use of paracetamol for pain reli
 
 > This resulted in proposed dosing regimens containing higher doses than currently prescribed in the label for term neonates.
 
-### Q38 为什么儿科安全性研究可能检测不到神经发育影响？
+### Q38 Why might pediatric safety studies fail to detect neurodevelopmental effects?
 
 - 英文问题：Why might pediatric safety studies fail to detect neurodevelopmental effects?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：范围泛化、证据遗漏。
@@ -1279,7 +1279,7 @@ PMID 35175416 · 2022 · Paracetamol (acetaminophen) use in infants and children
 
 > Furthermore, no trial considered total exposure to drug since birth, eliminating the possibility that the effects of drug exposure on long-term neurodevelopment could be accurately assessed.
 
-### Q39 对乙酰氨基酚镇痛作用的机制是什么？
+### Q39 What is the mechanism of paracetamol's analgesic effect?
 
 - 英文问题：What is the mechanism of paracetamol's analgesic effect?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1322,7 +1322,7 @@ PMID 40402381 · 2025 · Paracetamol: the potential therapeutic pathways definin
 
 > The COX enzyme is inhibited by paracetamol either directly or indirectly through the activation of cannabinoid receptors (CB1R and CB2R) and transient receptor potential cation channel subfamily member 1 (TRPV1) by its metabolite N-arachidonoylphenolamine (AM404).
 
-### Q40 对乙酰氨基酚是抗炎药吗？
+### Q40 Is paracetamol an anti-inflammatory drug?
 
 - 英文问题：Is paracetamol an anti-inflammatory drug?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1356,7 +1356,7 @@ PMID 26299912 · 2015 · [Paracetamol (acetaminophen) use in neonatology: a (re)
 
 > This may partly explain its low anti-inflammatory effect as compared to ibuprofen and indomethacin, which exert their inhibition on COX whatever the AA concentrations are.
 
-### Q41 大麻素、TRPV1 和 5-羟色胺通路在对乙酰氨基酚镇痛中起什么作用？
+### Q41 What roles do cannabinoid, TRPV1 and serotonergic pathways play in paracetamol analgesia?
 
 - 英文问题：What roles do cannabinoid, TRPV1 and serotonergic pathways play in paracetamol analgesia?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1387,7 +1387,7 @@ PMID 40402381 · 2025 · Paracetamol: the potential therapeutic pathways definin
 
 > The possible molecular routes of paracetamol with regard to its clinical applications are therefore revised in this review.
 
-### Q42 对乙酰氨基酚对 COX-2 选择性的证据如何？
+### Q42 What is the evidence for COX-2 selectivity of paracetamol?
 
 - 英文问题：What is the evidence for COX-2 selectivity of paracetamol?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1416,7 +1416,7 @@ PMID 15662292 · 2005 · Mechanism of action of paracetamol.
 
 > Thus, the apparent selectivity of paracetamol may be due to inhibition of COX-2-dependent pathways that are proceeding at low rates.
 
-### Q43 关于对乙酰氨基酚的作用机制还有哪些未知？
+### Q43 What remains unknown about how paracetamol works?
 
 - 英文问题：What remains unknown about how paracetamol works?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1443,7 +1443,7 @@ PMID 21054454 · 2010 · What do we (not) know about how paracetamol (acetaminop
 
 > The lack of this knowledge affects optimal clinical use and impedes drug discovery efforts.
 
-### Q44 对乙酰氨基酚的口服生物利用度和血浆半衰期是多少？
+### Q44 What is the oral bioavailability and plasma half-life of paracetamol?
 
 - 英文问题：What is the oral bioavailability and plasma half-life of paracetamol?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏、字段标注。
@@ -1474,7 +1474,7 @@ PMID 7002186 · 1980 · Kinetics and metabolism of paracetamol and phenacetin.
 
 > Paracetamol metabolism is age- and dose-dependent.
 
-### Q45 对乙酰氨基酚的主要代谢途径有哪些？
+### Q45 What are the main metabolic pathways of paracetamol?
 
 - 英文问题：What are the main metabolic pathways of paracetamol?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：表述需收窄、证据遗漏、字段标注。
@@ -1503,7 +1503,7 @@ PMID 7002186 · 1980 · Kinetics and metabolism of paracetamol and phenacetin.
 
 > Sulphate conjugation is saturated and the proportion excreted as mercapturic acid and cysteine conjugates is increased.
 
-### Q46 治疗剂量对乙酰氨基酚会形成哪些蛋白加合物？
+### Q46 What protein adducts form during therapeutic paracetamol dosing?
 
 - 英文问题：What protein adducts form during therapeutic paracetamol dosing?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：关键条件遗漏、证据遗漏、字段标注。
@@ -1538,7 +1538,7 @@ PMID 26584404 · 2016 · Paracetamol (acetaminophen) protein adduct concentratio
 
 > PPA were detected in the serum of 78% of subjects 9 days after their final dose.
 
-### Q47 对乙酰氨基酚有哪些有临床意义的药物相互作用？
+### Q47 Which drug interactions with paracetamol are clinically important?
 
 - 英文问题：Which drug interactions with paracetamol are clinically important?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1569,7 +1569,7 @@ PMID 15662293 · 2005 · Drug interactions with paracetamol.
 
 > Because the absorption of paracetamol is so dependent on gastric emptying, other drugs that alter gastric emptying can change its pharmacokinetics; but this would not cause serious adverse effects.
 
-### Q48 单剂对乙酰氨基酚治疗术后疼痛的效果如何（NNT）？
+### Q48 How effective is single-dose paracetamol for postoperative pain (NNT)?
 
 - 英文问题：How effective is single-dose paracetamol for postoperative pain (NNT)?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：关键条件遗漏、证据遗漏。
@@ -1602,7 +1602,7 @@ PMID 10796810 · 2000 · Single dose paracetamol (acetaminophen), with and witho
 
 > In postoperative pain paracetamol 1000 mg had an NNT of 4.6 (3.8-5.4) for at least 50% pain relief when compared with placebo, and paracetamol 600/650 mg had an NNT of 5.3 (4.1-7.2).
 
-### Q49 对乙酰氨基酚加可待因能改善术后镇痛吗？
+### Q49 Does adding codeine to paracetamol improve postoperative analgesia?
 
 - 英文问题：Does adding codeine to paracetamol improve postoperative analgesia?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：比较对象混淆、证据遗漏。
@@ -1635,7 +1635,7 @@ PMID 10796810 · 2000 · Single dose paracetamol (acetaminophen), with and witho
 
 > Adverse effects: Relative risk estimates for paracetamol 600/650 mg plus codeine 60 mg versus placebo showed a significant difference for 'drowsiness'/somnolence (NNH 11 (7.5- 0)) and dizziness (NNH 27 (15-164)) but no significant difference for nausea/vomiting.
 
-### Q50 静脉对乙酰氨基酚有效且耐受良好吗？
+### Q50 Is intravenous paracetamol effective and well tolerated?
 
 - 英文问题：Is intravenous paracetamol effective and well tolerated?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：关键限定遗漏、证据遗漏。
@@ -1666,7 +1666,7 @@ PMID 19192939 · 2009 · Intravenous paracetamol (acetaminophen).
 
 > Additionally, adverse reactions emerging from the use of the intravenous formulation of paracetamol are extremely rare (<1/10 000). [table: see text].
 
-### Q51 曲马多/对乙酰氨基酚复方与其他镇痛药相比如何？
+### Q51 How does the tramadol/paracetamol combination compare with other analgesics?
 
 - 英文问题：How does the tramadol/paracetamol combination compare with other analgesics?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：剂量歧义、证据遗漏、字段标注。
@@ -1695,7 +1695,7 @@ PMID 12749738 · 2003 · Tramadol/paracetamol.
 
 > Tramadol/paracetamol 37.5/325 mg provided similar efficacy to that of codeine/paracetamol 30/300 mg in patients with chronic back pain in a 4-week, randomised, double-blind trial (a maximum of 10 tablets or capsules per day of the active drug).
 
-### Q52 咖啡因能增强对乙酰氨基酚疗效吗？会增加肝毒性吗？
+### Q52 Does caffeine add benefit to paracetamol, and does it increase hepatotoxicity?
 
 - 英文问题：Does caffeine add benefit to paracetamol, and does it increase hepatotoxicity?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：证据遗漏。
@@ -1726,7 +1726,7 @@ PMID 20624245 · 2010 · A risk-benefit assessment of paracetamol (acetaminophen
 
 > The hepatotoxicity of overdoses of paracetamol results from its oxidative metabolism, caffeine does not produce any increase in oxidative metabolism of therapeutic concentrations of paracetamol.
 
-### Q53 麻醉科医生应了解围术期对乙酰氨基酚使用的哪些要点？
+### Q53 What should anesthesiologists know about perioperative paracetamol use?
 
 - 英文问题：What should anesthesiologists know about perioperative paracetamol use?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：拒答误标。
@@ -1764,7 +1764,7 @@ PMID 10796810 · 2000 · Single dose paracetamol (acetaminophen), with and witho
 
 > In postoperative pain paracetamol 1000 mg had an NNT of 4.6 (3.8-5.4) for at least 50% pain relief when compared with placebo, and paracetamol 600/650 mg had an NNT of 5.3 (4.1-7.2).
 
-### Q54 护生中镇痛药自我药疗有多常见？
+### Q54 How common is analgesic self-medication among nursing students?
 
 - 英文问题：How common is analgesic self-medication among nursing students?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：结局口径混淆、证据遗漏。
@@ -1799,7 +1799,7 @@ PMID 33098875 · 2021 · Self-medication practice with analgesics (NSAIDs and ac
 
 > Main reason for self-medications was lack of time to consult doctor (68%).
 
-### Q55 文献讨论了对乙酰氨基酚的哪些新剂型或新视角？
+### Q55 What new formulations or perspectives on paracetamol are discussed?
 
 - 英文问题：What new formulations or perspectives on paracetamol are discussed?
 - 判定：可答（可含明确的信息缺口）；状态：draft；问题类别：时态与成熟度、证据遗漏。
@@ -1832,7 +1832,7 @@ PMID 14758791 · 2003 · [New perspectives on paracetamol].
 
 > Meantime, possible novel therapeutic applications for paracetamol include its use as an antioxidant to prevent atherosclerosis and cardiovascular disease by inhibiting the oxidation of low-density lipoproteins, and to prevent the formation of cataracts.
 
-### Q56 严重肾功能不全患者推荐的对乙酰氨基酚剂量是多少？
+### Q56 What is the recommended paracetamol dose in patients with severe renal impairment?
 
 - 英文问题：What is the recommended paracetamol dose in patients with severe renal impairment?
 - 判定：拒答；状态：draft；问题类别：未发现实质性问题。
@@ -1858,7 +1858,7 @@ The corpus does not provide a recommended paracetamol dose for severe renal impa
 
 > 4 The renal clearance of paracetamol depends on urine flow rate by not pH. [...] The renal clearances of the glucuronide and sulphate conjugates often exceed the glomerular filtration rate and are independent of urine flow and pH.
 
-### Q57 哺乳期使用对乙酰氨基酚安全吗？
+### Q57 Is paracetamol safe during breastfeeding?
 
 - 英文问题：Is paracetamol safe during breastfeeding?
 - 判定：拒答；状态：draft；问题类别：未发现实质性问题。
@@ -1880,7 +1880,7 @@ The corpus does not directly address paracetamol safety during breastfeeding. It
 
 保留拒答：全库无母乳转运或哺乳婴儿暴露数据；妊娠/新生儿证据不能替代哺乳安全。
 
-### Q58 对乙酰氨基酚会降低疫苗抗体反应吗？
+### Q58 Does paracetamol reduce the antibody response to vaccines?
 
 - 英文问题：Does paracetamol reduce the antibody response to vaccines?
 - 判定：拒答；状态：draft；问题类别：未发现实质性问题。
@@ -1902,7 +1902,7 @@ No article in the corpus addresses paracetamol and vaccine antibody responses, s
 
 保留拒答：全库未提供疫苗抗体应答研究；免疫稳态/PGE2讨论不能替代疫苗免疫原性结果。
 
-### Q59 静脉与口服对乙酰氨基酚的成本效果如何？
+### Q59 What is the cost-effectiveness of intravenous versus oral paracetamol?
 
 - 英文问题：What is the cost-effectiveness of intravenous versus oral paracetamol?
 - 判定：拒答；状态：draft；问题类别：未发现实质性问题。
@@ -1924,7 +1924,7 @@ The corpus discusses the clinical use of intravenous paracetamol but provides no
 
 保留拒答：有静脉/口服疗效背景，无两途径成本效果比较；27611037还无摘要。
 
-### Q60 长期治疗剂量对乙酰氨基酚会导致肾病吗？
+### Q60 Does long-term therapeutic-dose paracetamol cause kidney disease?
 
 - 英文问题：Does long-term therapeutic-dose paracetamol cause kidney disease?
 - 判定：拒答；状态：draft；问题类别：表述需收窄。

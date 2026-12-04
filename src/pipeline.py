@@ -11,14 +11,19 @@ import faiss
 from sentence_transformers import SentenceTransformer
 
 from src.evaluation.citation_check import check_citations
+from src.evaluation.answer_validation import check_answer_evidence, validation_status
 from src.retrieval.bm25 import BM25Index
-from src.retrieval.hybrid import fuse_scores, top_k
-from src.retrieval.query_expansion import expand_query
+from src.retrieval.chunking_experiment import chunk_article
+from src.retrieval.hybrid import fuse_scores, top_k, merge_query_rankings
+from src.retrieval.query_expansion import retrieval_queries
 from src.schema import coerce_answer, parse_structured, validate_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTICLES = ROOT / "data/raw/pubmed_articles.json"
 DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_CHUNKING_STRATEGY = "sentence"
+DEFAULT_CHUNK_LIMIT = 512
+DEFAULT_CHUNK_OVERLAP = 64
 DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
 
 INSUFFICIENT_MARKER = "INSUFFICIENT EVIDENCE"
@@ -32,7 +37,7 @@ def load_articles(path: Path | str = DEFAULT_ARTICLES) -> list[dict]:
 
 
 def build_text(article: dict) -> str:
-    """一篇摘要 = 一个 chunk（摘要语料下不做真正切分，见进度.md 的说明）。"""
+    """整篇标题+摘要供 BM25 和历史不分块对照使用。"""
     return article["title"] + " " + article["abstract"]
 
 
@@ -194,13 +199,23 @@ class LiteratureQAPipeline:
         local_files_only: bool = True,
         retrieval_mode: str = "hybrid",
         alpha: float = 0.6,
+        alias_expansion: bool = False,
+        chunking_strategy: str = DEFAULT_CHUNKING_STRATEGY,
+        chunk_limit: int = DEFAULT_CHUNK_LIMIT,
+        chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
     ):
         if retrieval_mode not in {"dense", "bm25", "hybrid"}:
             raise ValueError(f"未知 retrieval_mode={retrieval_mode!r}")
         if not 0.0 <= alpha <= 1.0:
             raise ValueError("alpha 必须在 [0,1] 之间")
+        if chunking_strategy not in {"sentence", "none"}:
+            raise ValueError("chunking_strategy 必须为 sentence 或 none")
+        if not 0 <= chunk_overlap < chunk_limit:
+            raise ValueError("Require 0 <= chunk_overlap < chunk_limit")
 
         self.articles = load_articles(articles_path)
+        if not self.articles or len({str(a["pmid"]) for a in self.articles}) != len(self.articles):
+            raise ValueError("Corpus must contain articles with unique PMIDs")
         self.corpus_pmids = [a["pmid"] for a in self.articles]
         self.abstract_map = {
             str(a["pmid"]): a.get("abstract", "") for a in self.articles
@@ -208,12 +223,39 @@ class LiteratureQAPipeline:
         self.k = k
         self.retrieval_mode = retrieval_mode
         self.alpha = alpha
+        # Experimental: keep opt-in pending review of English dev results.
+        self.alias_expansion = alias_expansion
+        self.chunking_strategy = chunking_strategy
 
         texts = [build_text(a) for a in self.articles]
         self.model = SentenceTransformer(model_name, local_files_only=local_files_only)
-        vectors = self.model.encode(texts, show_progress_bar=False)
+        model_limit = self.model.max_seq_length
+        if chunking_strategy != "none" and chunk_limit > model_limit:
+            raise ValueError("chunk_limit exceeds the embedding model input limit")
+        self.chunks, self.chunk_article_indices, self.article_chunk_counts = [], [], []
+        for article_index, article in enumerate(self.articles):
+            if chunking_strategy == "none":
+                group = [{"pmid": str(article["pmid"]), "chunk_id": f"{article['pmid']}:0",
+                          "text": texts[article_index]}]
+            else:
+                group = chunk_article(article, self.model.tokenizer, strategy="sentence",
+                                      model_limit=model_limit, chunk_limit=chunk_limit, overlap=chunk_overlap)
+            self.chunks.extend(group)
+            self.chunk_article_indices.extend([article_index] * len(group))
+            self.article_chunk_counts.append(len(group))
+        vectors = self.model.encode([c["text"] for c in self.chunks],
+                                    batch_size=16, show_progress_bar=False)
         self.index = faiss.IndexFlatL2(vectors.shape[1])
         self.index.add(vectors)
+        self.retrieval_config = {
+            "chunking_strategy": chunking_strategy, "chunk_limit": chunk_limit,
+            "chunk_overlap": chunk_overlap, "model_limit": model_limit,
+            "document_count": len(self.articles), "chunk_count": len(self.chunks),
+            "split_document_count": sum(n > 1 for n in self.article_chunk_counts),
+            "dense_aggregation": "max_per_document", "bm25_input": "full_article",
+            "generation_context": "full_abstract", "retrieval_mode": retrieval_mode,
+            "alpha": alpha, "k": k, "alias_expansion": alias_expansion,
+        }
 
         self.bm25 = None
         if retrieval_mode in {"bm25", "hybrid"}:
@@ -224,23 +266,42 @@ class LiteratureQAPipeline:
     def retrieve(self, question: str, k: int | None = None, expand: bool = True) -> list[dict]:
         """按 retrieval_mode 检索 top-k。
 
-        - dense：BGE 向量 + FAISS（原逻辑）
+        - dense：BGE 块向量 + FAISS，同篇取最小距离（最高相似度）
         - bm25：关键词检索
         - hybrid：两路分数 min-max 归一化后按 alpha 加权融合（默认 dense 0.6）
 
-        expand=True 时，检索 query 经 expand_query 补专业同义词；给模型看的
+        expand=True 时保留既有机制扩展；alias_expansion=True 时还分别检索两种药名，
+        按最佳名次、名次总和、PMID 合并去重，最终仍只返回 k 篇。给模型看的
         原题与引用/证据回查规则不受影响。
+        输入为英文问题；此底层方法不调用 API，便于离线对照。
         """
         k = min(k or self.k, len(self.articles))
-        retrieval_query = expand_query(question) if expand else question
+        queries = retrieval_queries(question, expand=expand,
+                                    aliases=getattr(self, "alias_expansion", False))
+        if len(queries) == 1:
+            return self._retrieve_query(queries[0], k)
+        rankings = [self._retrieve_query(query, len(self.articles)) for query in queries]
+        return merge_query_rankings(rankings, k)
+
+    def _retrieve_query(self, retrieval_query: str, k: int) -> list[dict]:
+        """Score one query using the existing dense/BM25/hybrid configuration."""
         query_vec = self.model.encode([retrieval_query])
 
-        # dense 分数：取全部文档，距离转成"越高越相关"
-        distances, indices = self.index.search(query_vec, len(self.articles))
-        dense_distance = [0.0] * len(self.articles)
-        for dist, idx in zip(distances[0], indices[0]):
-            if idx >= 0:
-                dense_distance[int(idx)] = float(dist)
+        # Search all chunks before document-level fusion; a long article must
+        # never consume multiple final document slots. Tie-break by source order.
+        distances, indices = self.index.search(query_vec, self.index.ntotal)
+        dense_distance = [float("inf")] * len(self.articles)
+        best_chunks = [None] * len(self.articles)
+        for dist, chunk_index in zip(distances[0], indices[0]):
+            if chunk_index >= 0:
+                chunk_index = int(chunk_index)
+                article_index = self.chunk_article_indices[chunk_index]
+                value = float(dist)
+                previous = best_chunks[article_index]
+                if (value < dense_distance[article_index] or
+                    (value == dense_distance[article_index] and (previous is None or chunk_index < previous))):
+                    dense_distance[article_index] = value
+                    best_chunks[article_index] = chunk_index
         dense_scores = [-d for d in dense_distance]
 
         bm25_scores = None
@@ -264,6 +325,12 @@ class LiteratureQAPipeline:
             article["bm25_score"] = bm25_scores[idx] if bm25_scores is not None else None
             article["fused_score"] = fused_scores[idx] if fused_scores is not None else None
             article["retrieval_source"] = self.retrieval_mode
+            article["chunk_count"] = self.article_chunk_counts[idx]
+            article["best_chunk"] = None
+            if self.retrieval_mode != "bm25" and self.chunking_strategy != "none":
+                chunk = self.chunks[best_chunks[idx]]
+                article["best_chunk"] = {key: chunk[key] for key in
+                    ("chunk_id", "start_char", "end_char", "token_count")}
             results.append(article)
         return results
 
@@ -272,6 +339,7 @@ class LiteratureQAPipeline:
 
         流程：检索 → 结构化 prompt → LLM 输出 JSON → 解析/归一化 → 证据回查。
         """
+        queries = retrieval_queries(question, aliases=getattr(self, "alias_expansion", False))
         retrieved = self.retrieve(question)
         prompt = build_structured_prompt(question, retrieved)
         retrieved_pmids = [a["pmid"] for a in retrieved]
@@ -326,10 +394,15 @@ class LiteratureQAPipeline:
             out.get("evidence", []), retrieved_pmids, self.abstract_map
         )
 
-        return {
+        result = {
             "qid": qid,
             "question": question,
             "answer": out["answer"],
+            "retrieval_query": "\n".join(queries),
+            "retrieval_queries": queries,
+            "retrieval_merge": "best_rank" if len(queries) > 1 else "single_query",
+            "retrieval_config": getattr(self, "retrieval_config", None),
+            "retrieved_articles": retrieved,
             "answer_status": out["answer_status"],
             "compound": out.get("compound"),
             "target": out.get("target"),
@@ -341,8 +414,14 @@ class LiteratureQAPipeline:
             "contradictory_evidence": out.get("contradictory_evidence", []),
             "citation_check": check_citations(out["answer"], retrieved_pmids, self.corpus_pmids),
             "evidence_validation": evidence_validation,
+            "citation_consistency": (
+                check_answer_evidence(out["answer"], evidence, out["answer_status"])
+                if not parse_error else None
+            ),
             "parse_error": parse_error,
             "processing_status": "parse_failed" if parse_error else "success",
             "error_type": attempts[-1]["error_type"],
             "attempts": attempts,
         }
+        result["validation_status"] = validation_status(result)
+        return result
