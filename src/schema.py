@@ -156,13 +156,13 @@ class StructuredAnswer(BaseModel):
     question_type: str = "other"
     answer: str = Field(min_length=1)
     answer_status: str
-    compound: str = "paracetamol"
+    compound: str = ""
     target: Optional[str] = None
     evidence: list[Evidence] = Field(default_factory=list)
     contradictory_evidence: list = Field(default_factory=list)
     confidence: str = "low"
     limitations: str = ""
-    disclaimer: str = "本结果仅用于科研调研辅助，不能替代专业医学、药学和毒理学判断。"
+    disclaimer: str = "For literature research only; not a substitute for professional medical, pharmaceutical or toxicological judgement."
 
     @field_validator("answer_status")
     @classmethod
@@ -239,7 +239,7 @@ def coerce_answer(sa: StructuredAnswer) -> dict:
         "question_type": normalize_question_type(sa.question_type),
         "answer": sa.answer,
         "answer_status": normalize_status(sa.answer_status),
-        "compound": sa.compound or "paracetamol",
+        "compound": sa.compound or "",
         "target": sa.target,
         "evidence": evidence,
         "contradictory_evidence": sa.contradictory_evidence,

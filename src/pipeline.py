@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 import os
 import urllib.request
 from pathlib import Path
@@ -145,7 +146,7 @@ def build_structured_prompt(question: str, retrieved: list[dict]) -> str:
   "question_type": "efficacy|pharmacokinetics|safety|clinical_use|mechanism|overdose_management|pregnancy_child|other",
   "answer": "可读回答，每个结论句末标注 (PMID: xxxxx)",
   "answer_status": "answered|partially_answered|insufficient_evidence",
-  "compound": "paracetamol",
+  "compound": "主要研究药物/化合物；不明确或不适用时填空字符串，不得默认猜测药物",
   "target": "靶点/机制，没有则 null",
   "evidence": [
     {{
@@ -169,14 +170,14 @@ def build_structured_prompt(question: str, retrieved: list[dict]) -> str:
   "contradictory_evidence": [],
   "confidence": "high|medium|low",
   "limitations": "本回答的整体局限",
-  "disclaimer": "本结果仅用于科研调研辅助，不能替代专业医学、药学和毒理学判断。"
+  "disclaimer": "For literature research only; not a substitute for professional medical, pharmaceutical or toxicological judgement."
 }}
 
 【硬性规则】
 1. 只能引用上方【文献资料】中出现的 PMID，不得引用任何未列出的编号；answer 正文里引用的每个 PMID 都必须在 evidence[] 里有对应条目，不得有正文引了但 evidence 里没有的 PMID；
 2. evidence[].evidence_sentence 必须是从上方摘要里逐字复制的一句话，一字不改；
 3. 资料不足以回答时，answer_status 填 insufficient_evidence，answer 说明缺什么、并说明资料实际讨论的对象/结局，不要编造；answer 里引用的 PMID 仍要放进 evidence[]（作为"为什么不足"的背景说明，不是直接支持结论的支撑证据）；
-4. answer 用英文，evidence_sentence 保留摘要原文语言；
+4. answer、result、limitations、disclaimer 用英文，evidence_sentence 保留摘要原文语言；
 5. 回答简洁，answer 最多约 150 个英文单词，evidence 最多 8 条，优先选择直接支持问题的证据；确保 JSON 完整闭合。
 6. result_direction 的判定要克制：只有当证据描述了"干预/暴露 → 结局"的方向性比较时才填 increase / decrease / no_difference / mixed；若证据是机制描述、历史叙述、描述性比例、或原文未报告方向，一律填 not_reported，不要硬编方向。
 7. 研究对象与结局必须与问题严格一致，不得替换。资料不足以回答该问题，answer_status 填 insufficient_evidence，answer 说明资料实际讨论的是哪些对象/结局（引用相关 PMID 作背景说明并放进 evidence[]）。
@@ -203,6 +204,7 @@ class LiteratureQAPipeline:
         chunking_strategy: str = DEFAULT_CHUNKING_STRATEGY,
         chunk_limit: int = DEFAULT_CHUNK_LIMIT,
         chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
+        articles: list[dict] | None = None,
     ):
         if retrieval_mode not in {"dense", "bm25", "hybrid"}:
             raise ValueError(f"未知 retrieval_mode={retrieval_mode!r}")
@@ -213,7 +215,7 @@ class LiteratureQAPipeline:
         if not 0 <= chunk_overlap < chunk_limit:
             raise ValueError("Require 0 <= chunk_overlap < chunk_limit")
 
-        self.articles = load_articles(articles_path)
+        self.articles = deepcopy(articles) if articles is not None else load_articles(articles_path)
         if not self.articles or len({str(a["pmid"]) for a in self.articles}) != len(self.articles):
             raise ValueError("Corpus must contain articles with unique PMIDs")
         self.corpus_pmids = [a["pmid"] for a in self.articles]
@@ -379,9 +381,9 @@ class LiteratureQAPipeline:
             out = {
                 "question": question,
                 "question_type": "other",
-                "answer": "本次输出未通过结构化校验，请重试。",
+                "answer": "The response could not be validated. Please retry.",
                 "answer_status": None,
-                "compound": "paracetamol",
+                "compound": "",
                 "target": None,
                 "evidence": [],
                 "contradictory_evidence": [],

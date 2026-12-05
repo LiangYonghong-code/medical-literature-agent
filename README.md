@@ -1,22 +1,92 @@
 # Medical-Literature-Agent · 医药文献证据问答 Demo
 
-基于固定的 **50 篇对乙酰氨基酚 PubMed 文献记录**进行检索，生成带 PMID、
-逐字证据句和结构化字段的回答，并展示证据不足及引用检查结果。
-当前不是实时 PubMed 搜索，也不是覆盖所有药物的问答系统。
+保留 **50 篇对乙酰氨基酚 PubMed 文献记录**作为默认示例库（其中 48 篇有摘要），
+支持粘贴 PMID 或 DOI 建立自己的摘要库并切换使用，阅读卡可下载为 Word（.docx）或 Markdown。回答带 PMID、逐字证据句和校验结果。
+只基于当前选定库回答；尚不支持按主题搜索、PDF 全文上传或跨专题准确率保证。
 
 仅用于科研调研辅助，不能替代专业医学、药学和毒理学判断。
+
+## 学生阅读工作流（DOI 导入与 Word 导出 V1.4，2026-12-05）
+
+面向正在做专题阅读、课前准备或组会准备的医药与生命科学学生。
+页面名称为“Literature Evidence Reading Assistant”，可使用默认示例库或自己的 PubMed 摘要库。
+
+展开 **Add or switch papers**，填写可选库名，在 **Paste PMIDs or DOIs** 中粘贴编号后点击 **Import papers**。
+PMID 和 DOI 可以混合输入，建议每行一个；支持 `doi:` 前缀与 `https://doi.org/…` 链接，PMID 列表继续支持空格、逗号、分号分隔。每次最多 50 个不同编号，每个会话最多 5 个个人库，同篇文章通过 PMID 和 DOI 重复提交时只导入一份。
+例如粘贴 `10.1038/s41392-023-01377-9`，匹配到 PMID `36906586`。DOI 通过 PubMed Article Identifier 检索，并与返回记录中的 DOI 精确核对；只导入 PubMed 收录且有摘要的文章，不访问用户粘贴的任意网站、不抓取出版商全文。未匹配 DOI、无摘要和未返回 PMID 分别提示。PMCID（如 `PMC10008588`）仍需换成对应 PMID 或 DOI。
+导入完成后自动切换到新库；通过 **Current library** 下拉框切换回来。
+无摘要记录与未返回的编号分别提示；没有可用摘要或网络失败时，当前库和答案保持不变。
+
+1. 输入英文问题，点击 **Retrieve and answer**。示例按需展开，选择示例不会调用模型。
+2. 生成后，输入区移到侧边栏，主区域显示当前问题与回答。展开 **Structured evidence** 核对原句、可用摘要和 PubMed 来源；**Limitations and disclaimer** 位于页面最后。
+3. 勾选证据，展开 **Build my reading card** 填写标题和笔记（可用中文），点击 **Download Word (.docx)** 或 **Download Markdown** 直接下载最新内容，不需要先保存。Word 文件为可编辑的标准 `.docx`，不是旧式 `.doc`；包含问题、原回答、所选证据、笔记、来源与 DOI、局限和校验附录。无可用证据或拒答时也能下载待查问题。
+4. 换题时，标题、笔记、所选证据及其原回答按问题保留。在侧边栏 **Earlier questions** 选择旧问题，即可继续编辑，不重新调用模型。
+
+换库时会恢复该库最近查看的回答和草稿；历史问题只显示当前库的内容。
+回答和阅读卡携带实际库名、文献数量、PMID 清单与内容版本，不再固定标注对乙酰氨基酚资料范围。
+
+**保存与隔离边界：**个人库、个人检索对象、回答和草稿仅保留在当前 Streamlit 会话，不写入默认文件、不进入全局文献缓存。不同浏览器会话独立，即使导入相同 PMID 也不共用个人检索对象或笔记。仅公共默认库使用共享流水线缓存；切库时释放当前个人检索对象，重新提问时按需重建。
+刷新、关闭或服务重启后可能丢失，请下载阅读卡到自己的设备。这是浏览器会话隔离，尚无账号、跨设备持久化或私有文件上传。
+下载包含原问题、完整回答、所选证据、PMID 链接、笔记、局限和校验记录（包括失败信息）。新问题拥有独立草稿，不混入旧笔记。
+没有账号、服务器文件归档、跨设备同步或导入恢复。选中或保存证据不表示已人工验证。
+
+页面固定为英文，移除语言切换、高级检索设置和阅读任务选择；使用既有默认混合检索 top-k=5。
+证据、局限和阅读卡编辑器默认折叠；不展示检索文献列表、查询调试入口或原始 JSON，证据来源和校验详情仍可查看。
+检索默认参数、引用与逐字校验规则保留；生成 Prompt 与 schema 的药物默认值已去掉固定的 paracetamol，未知时不再自动填入该药物。解释性输出要求英文。
+问题和检索摘要会提交给 DeepSeek；不要输入个人病历、身份信息或保密资料。
+历史修改见 [第一轮参赛协作日志](docs/competition_iteration_01_2026-12-04.md)。
+此前依据 [用户测试记录](docs/用户测试记录.md) 中一位医学院研一学生的反馈简化布局。记录已有正向复测反馈，但未注明具体版本；不能据此推断新增导入及导出功能已获用户验证。第二位用户反馈仍待收集。
+
+V1.4 验证：225 项离线测试通过，覆盖 DOI 格式、固定 NCBI 目标地址、精确 DOI 匹配、跨编号去重、部分失败、会话隔离、Word 内容和最新未保存笔记导出。真实混合导入验证两个 DOI 匹配、一项不存在 DOI 提示和同篇 PMID 去重，未调用生成 API。Word 样本通过 python-docx 回读、OOXML 包和链接检查；当前运行环境没有文档渲染程序，逐页视觉验收未完成。浏览器自动化进程未能启动，使用 Streamlit AppTest 检查界面交互；另通过实际服务 WebSocket 检查发现旧模块未卸载，重启后确认新 DOI 控件正常返回、无服务端异常，Windows 健康检查正常。
+
+V1.2 验证：179 项离线测试通过；浏览器以合成数据验证直接下载、换题、恢复未保存笔记和英文布局。实际下载文件核对最新笔记、所选原句、标题、局限及校验记录通过。本轮未调用生成 API，工程验收不等于真实用户复测。
+
+V1.3 验证：203 项离线测试通过，包括导入去重/校验、部分失败、网络重试、两个独立会话隔离、切库草稿恢复和导出来源。真实导入两个阿司匹林 PMID 并完成本地检索；默认语料 SHA-256 保持不变。浏览器完成导入、切库及独立会话检查，并提交 1 次真实问答：2 个引用均来自所选库、逐字检查 3/3。该单例仅验证功能链路，不代表其他专题的答案质量已通过专业评估。
+
+导入使用 [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25497/)，固定目标地址、批量请求，单进程请求间隔至少 0.36 秒，网络/限流/部分服务错误最多重试两次。页面提供 NCBI 免责声明与版权入口。若将来部署多个进程或实例，需统一协调同一出口 IP 的请求额度。
+
+**2026-12-04 旧版真实流程补测通过：**从任务选择到 DeepSeek 真实生成、核对 5 条原句、保存并实际下载阅读卡；修复源摘要已截断却标为“完整摘要”的提示问题，新卡与导出保留来源截断标记。当时 175 项离线回归通过。详细过程、下载文件校验值及单例验收边界见上述协作日志。
+
+### Student reading workflow (English V1.4)
+
+This interface helps medical and life-science students work with the paracetamol demo or their own PubMed abstracts.
+
+Open **Add or switch papers**, enter an optional library name, paste PMIDs or DOIs and click **Import papers**. Use one identifier per line; DOI prefixes and doi.org links also work. PMID lists still accept spaces, commas and semicolons. Each import accepts up to 50 unique identifiers, with up to 5 personal libraries per session. DOI searches are verified against returned DOI metadata; a PMID and DOI for the same article import only one record. Unmatched DOIs, records without abstracts and missing PMIDs are reported separately. Only PubMed abstracts are imported, not publisher full text. Failed or empty imports leave the current library unchanged. Switch libraries with **Current library**.
+
+1. Enter an English question and click **Retrieve and answer**. Optional examples sit in a collapsed panel; selecting one does not call the model.
+2. After generation, the input moves to the sidebar, leaving the question and answer in the main area. Expand **Structured evidence** to inspect sources; **Limitations and disclaimer** is the last panel. Validation notices remain visible above the answer.
+3. Select evidence and expand **Build my reading card** to add a title and notes in any language. Click **Download Word (.docx)** or **Download Markdown**, without a separate save step. Both formats retain the full answer, selected evidence, source metadata, limitations, latest notes and validation reports, including failures. Word output uses the editable .docx format rather than legacy .doc.
+4. Switching questions keeps each draft with its original answer. Use **Earlier questions** in the sidebar to resume editing without another model call. Questions with insufficient evidence can also be kept and downloaded.
+
+Switching libraries restores that library's last viewed answer and draft. History stays within the active library. Answers and exports include the original library name, record counts, PMID list and content version.
+
+Drafts are **session-only**. Download them before refreshing, closing or restarting the app. New questions receive separate drafts, so notes are not mixed between answers. There is no account storage, cross-device sync or import. Selecting evidence is not verification.
+
+The interface is fixed to English. Language/settings controls, task selection, the retrieved-article list and raw JSON are removed. Retrieval defaults and validation rules remain; the prompt and schema no longer assume paracetamol when the compound is unspecified. Import sends identifiers to NCBI; answering sends the question and retrieved abstracts to DeepSeek. Do not enter sensitive or confidential information.
+
+Personal libraries, retrieval objects, answers and drafts live only in their own Streamlit session. They are not written to the demo corpus or stored in a global document cache. Only the public demo pipeline is shared. This is browser-session isolation, not account-based storage or cross-device persistence. Topic search and PDF uploads are not included.
+
+One first-year medical graduate student reported excessive text and unclear hierarchy. The user test record now includes positive retest feedback without specifying a version; it does not establish acceptance of the latest features. Feedback from a second participant is pending. See the [user test record](docs/用户测试记录.md).
+
+V1.4 passed 225 offline tests covering DOI matching and deduplication, partial failures, isolation and Word export of current edits and evidence. A real PubMed request verified mixed DOI/PMID import, with no generation API call. Word files passed content, OOXML and link checks. Page-by-page visual review remains unverified because the document renderer is unavailable. Browser automation could not start; UI interactions were checked with Streamlit AppTest and the local HTTP service remained healthy. DOI lookup follows [PubMed identifier guidance](https://pubmed.ncbi.nlm.nih.gov/help/#article-identifier-aid).
+
+V1.2 passed 179 offline tests and a browser workflow check with synthetic data covering direct download, question switching, draft restoration and the English layout. The actual downloaded file was verified against the latest notes, title, selected quote, limitations and check reports. No generation API was called; these are engineering checks, not user retest results.
+
+V1.3 passed 203 offline tests. Live checks imported and retrieved two aspirin records without changing the demo corpus, verified independent browser sessions and switching, and submitted one real question. Its two source citations were in the selected library and all three quoted evidence entries matched the abstracts. This single engineering check does not establish answer quality across topics. NCBI requests follow the [official E-utilities guidance](https://www.ncbi.nlm.nih.gov/books/NBK25497/).
+
+On 2026-12-04, the earlier version passed a developer-run browser check covering real DeepSeek generation, five source quotes and actual Markdown downloads, plus 175 offline tests. This historical engineering check is separate from user feedback.
 
 ## 当前实现
 
 - Streamlit 界面 → service → 单体 RAG 流水线。
 - 本地 `BAAI/bge-small-en-v1.5` + FAISS / BM25；默认混合检索，top-k=5、α=0.6。
-- 使用英文提问并生成英文回答；页面显示实际检索查询。
+- 使用英文提问并生成英文回答；页面显示当前回答对应的问题。
 - 默认采用**句子分块，上限 512 tokens，尾句重叠最多 64 tokens**（预算包含标题和特殊 token）；只拆超出模型上限的摘要，短摘要保持完整。启动时编码并在内存中建立索引。
 - 同篇文献取最高片段向量得分，与整篇 BM25 融合后返回 5 篇不同文献；回答与页面展开仍使用完整摘要。
 - DeepSeek `deepseek-chat` 生成结构化 JSON；解析失败最多重新生成一次。
 - PMID 来源检查、证据句逐条回查、正文引用与清洗后证据表对应检查、开发集评测和失败案例分析。
 
-界面标签支持中英文；问题、示例和回答使用英文。
+页面、问题、示例和回答使用英文；个人笔记可使用任意语言。中文文案字典仅保留供内部组件测试，页面不提供语言切换。
 
 **范围整理验证（2026-12-04）**：163 项回归通过、60 条题库结构通过；40 道英文 dev 的 80 条 dense/hybrid 全排名与冻结实验一致，未调用 API 或运行封存 test。记录见 [英文流程验收](data/eval/english_scope_20261204/report.json)。
 
@@ -28,12 +98,12 @@
 
 ### 如何理解页面的校验提示
 
-模型的“已回答 / 部分回答 / 证据不足”与程序校验结果分别展示。
+页面优先展示程序校验结果；部分回答、证据不足和生成异常另有提示。
 例如，正文引用 PMID A，但保留下来的证据表只有 PMID B，页面会在回答上方
 明确提示“正文引用缺少对应的保留证据条目”，即使 A、B 都来自本次检索。
 
 - **校验未通过**：正文引用没有对应证据、已回答却缺少引用或证据、引用来源不合格、
-  证据句未逐字匹配摘要，或结构化解析失败。保留生成正文和原始输出供核查。
+  证据句未逐字匹配摘要，或结构化解析失败。保留生成正文、证据与检查详情供核查。
 - **校验有提示**：证据表包含正文未引用的文献；可能是背景资料，不直接判错。
 - **无可检查内容 / 未完成检查**：无引用无证据的正常拒答不计为失败，也不显示全部通过；
   旧结果缺少检查报告时显示未完成检查。同一 PMID 的多条证据分别标记逐字结果。
@@ -41,6 +111,12 @@
 新增结果字段 `citation_consistency` 记录对应检查，`validation_status` 记录程序校验状态；
 `processing_status=success` 仍只表示结构化处理成功，不代表证据校验通过。
 这些检查不判断正文每项结论是否获得充分科学支持，仍需人工复核。
+
+## 公网部署 / Public deployment
+
+新增 Streamlit Community Cloud 专用入口 `deploy/streamlit_app.py`，使用 Python 3.14、CPU 依赖、固定版本模型准备和平台 Secrets。部署配置、费用与验收步骤见 [公网部署说明](docs/deployment.md)。当前尚未记录经过验收的正式公网网址；本机 `127.0.0.1` 地址不能作为评委访问链接。
+
+For public hosting, deploy `deploy/streamlit_app.py` on Streamlit Community Cloud with Python 3.14 and configure `DEEPSEEK_API_KEY` through platform Secrets. See the [deployment guide](docs/deployment.md). A verified public URL has not yet been recorded; localhost URLs are only accessible on the machine running the app.
 
 ## 环境和依赖
 
@@ -118,8 +194,8 @@ python -m streamlit run src/ui/app.py
 ```
 
 浏览器访问终端显示的地址，通常为 `http://localhost:8501`。
-选择英文界面，尝试：`What is the mechanism by which paracetamol overdose causes liver injury?`
-预期显示回答、PMID、证据表、检索摘要及检查信息；具体答案会随模型输出变化。
+直接输入：`What is the mechanism by which paracetamol overdose causes liver injury?`
+预期显示回答及检查提示；展开证据区可查看原句、结构化字段和摘要上下文。具体答案会随模型输出变化。
 终端按 `Ctrl+C` 停止。
 
 也可以运行 `bash scripts/run_ui.sh`，它使用当前环境的 `python`；指定解释器的方式：

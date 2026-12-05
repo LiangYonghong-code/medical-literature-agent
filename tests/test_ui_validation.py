@@ -14,7 +14,7 @@ def test_app_entry_point_still_initializes_without_model_call():
     path = Path(__file__).resolve().parents[1] / "src/ui/app.py"
     app = AppTest.from_file(str(path)).run(timeout=30)
     assert not app.exception
-    assert app.button[0].label == t("zh", "ask_button")
+    assert app.button(key="ask_question").label == t("en", "ask_button")
 
 
 def render_fixture(result, lang):
@@ -149,25 +149,27 @@ def test_example_selection_uses_english_question(lang):
     app.run()
     app.selectbox(key="example_select").select(0).run()
     assert not app.exception
-    assert app.text_area[0].value == EXAMPLES[0]["en"]
-    assert app.text_area[0].label == t(lang, "question_label")
+    assert app.text_area(key="question_text").value == EXAMPLES[0]["en"]
+    # Old sessions may still contain a language preference; the page is now English.
+    assert app.text_area(key="question_text").label == t("en", "question_label")
 
 
 @pytest.mark.parametrize("lang", ["zh", "en"])
 @pytest.mark.parametrize("strategy", ["sentence", "none"])
-def test_chunk_hint_is_tied_to_recorded_configuration_and_full_abstract_is_shown(lang, strategy):
+def test_source_context_remains_available_without_retrieval_list(lang, strategy):
     result = result_fixture()
     result.update(retrieval_config={"chunking_strategy": strategy, "retrieval_mode": "hybrid"},
                   retrieved_articles=[{"pmid": "11111111", "title": "Fixture",
                                        "abstract": "Full original abstract including the ending."}])
     app = render(result, lang)
-    captions = [el.value for el in app.caption]
-    assert (t(lang, "retrieval_chunk_hint") in captions) == (strategy == "sentence")
+    assert t(lang, "section_retrieval") not in [el.value for el in app.subheader]
+    assert t(lang, "retrieval_chunk_hint") not in [el.value for el in app.caption]
+    assert len(app.dataframe) == 1  # Only structured evidence, no retrieval scores.
     assert any("Full original abstract including the ending." in el.value for el in app.markdown)
 
 
 @pytest.mark.parametrize("lang", ["zh", "en"])
-def test_alias_queries_are_shown_separately_and_scores_are_not_called_merged_scores(lang):
+def test_query_debug_and_raw_results_are_not_shown(lang):
     result = result_fixture()
     queries = ["What does paracetamol do?", "What does acetaminophen do?"]
     result.update(retrieval_queries=queries, retrieval_query="\n".join(queries),
@@ -175,10 +177,10 @@ def test_alias_queries_are_shown_separately_and_scores_are_not_called_merged_sco
                       "pmid": "11111111", "title": "Fixture", "abstract": "Exact sentence."}])
     app = render(result, lang)
     assert not app.exception
-    assert set(queries).issubset(el.value for el in app.code)
-    captions = [el.value for el in app.caption]
-    assert t(lang, "retrieval_alias_hint") in captions
-    assert t(lang, "retrieval_hint") not in captions
+    assert not set(queries).intersection(el.value for el in app.code)
+    assert not app.json
+    assert not any(el.label in {t(lang, "query_details"), t(lang, "section_raw")}
+                   for el in app.expander)
 
 
 @pytest.mark.parametrize("lang", ["zh", "en"])
@@ -193,10 +195,52 @@ def test_model_failure_clears_previous_answer(monkeypatch, lang):
     app.session_state["result"] = result_fixture("Previous answer to a different question.")
     app.session_state["result_config"] = {"mode": "hybrid", "k": 5}
     app.run()
-    app.text_area[0].set_value("What is the mechanism of paracetamol hepatotoxicity?")
-    app.button[0].click().run()
+    app.text_area(key="question_text").set_value("What is the mechanism of paracetamol hepatotoxicity?")
+    app.button(key="ask_question").click().run()
     assert not app.exception
-    assert t(lang, "answer_error", err="Service unavailable") in [
+    assert t("en", "answer_error", err="Service unavailable") in [
         el.value for el in app.error]
     assert not any("Previous answer" in el.value for el in app.markdown)
     assert "result" not in app.session_state
+
+
+def test_simple_home_and_default_retrieval_ignore_old_sidebar_values(monkeypatch):
+    from src.ui import app as module
+    calls = []
+
+    def pipeline(*args):
+        calls.append(args)
+        return object()
+
+    def answer(pipeline, question):
+        return {**result_fixture(), "question": question}
+
+    monkeypatch.setattr(module, "get_pipeline", pipeline)
+    monkeypatch.setattr(module, "answer_question", answer)
+    app = AppTest.from_function(run_main_fixture)
+    app.session_state["lang"] = "en"
+    app.session_state["top_k"] = 8
+    app.session_state["retrieval_mode"] = "bm25"
+    app.run(timeout=30)
+    assert not app.exception
+    assert not app.radio
+    assert not app.sidebar.children
+    assert [b.key for b in app.button] == ["import_pmids", "ask_question"]
+    assert [s.key for s in app.selectbox] == ["library_select", "example_select"]
+    assert not app.subheader  # No empty card library on first visit.
+    assert not calls
+    app.text_area(key="question_text").set_value("Original question?")
+    app.button(key="ask_question").click().run()
+    assert not app.exception
+    assert calls == [(module.DEFAULT_RETRIEVAL_MODE, module.DEFAULT_K,
+                      module.DEFAULT_CHUNKING_STRATEGY,
+                      module.DEFAULT_CHUNK_LIMIT, module.DEFAULT_CHUNK_OVERLAP)]
+    for key in ("section_evidence", "section_limitations", "reading_editor"):
+        panel = next(el for el in app.expander if el.label == t("en", key))
+        assert not panel.proto.expanded
+    app.text_area(key="question_text").set_value("Unsubmitted draft?").run()
+    assert "Original question?" in [el.value for el in app.main.markdown]
+    assert not any(el.key == "question_text" for el in app.main.text_area)
+    assert app.sidebar.text_area(key="question_text").value == "Unsubmitted draft?"
+    assert app.main.expander[-1].label == t("en", "section_limitations")
+    assert len(calls) == 1

@@ -8,6 +8,7 @@ FastAPI 服务，只需新增 src/api.py 复用同一组函数，UI 的调用点
 from __future__ import annotations
 
 import time
+import os
 
 from src.pipeline import (LiteratureQAPipeline, DEFAULT_CHUNKING_STRATEGY,
                           DEFAULT_CHUNK_LIMIT, DEFAULT_CHUNK_OVERLAP)
@@ -30,6 +31,10 @@ def create_pipeline(
 
     其余参数原样透传给 LiteratureQAPipeline（articles_path、api_key 等）。
     """
+    # The cloud entry point supplies a pinned, fully downloaded model directory.
+    # Explicit caller settings retain precedence; local runs keep their defaults.
+    if "model_name" not in kwargs and os.environ.get("LITERATURE_MODEL_PATH"):
+        kwargs["model_name"] = os.environ["LITERATURE_MODEL_PATH"]
     return LiteratureQAPipeline(
         retrieval_mode=retrieval_mode, k=k, alpha=alpha,
         chunking_strategy=chunking_strategy, chunk_limit=chunk_limit,

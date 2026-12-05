@@ -1,0 +1,10 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+enableStaticServing = false
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "viewer"

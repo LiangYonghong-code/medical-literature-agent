@@ -147,3 +147,21 @@ def test_ui_cache_separates_chunk_configurations(monkeypatch):
         assert calls[0]["chunk_limit"] == 512 and calls[1]["chunking_strategy"] == "none"
     finally:
         app.get_pipeline.clear()
+
+
+def test_personal_articles_are_in_memory_isolated_and_used_for_retrieval(monkeypatch, tmp_path):
+    monkeypatch.setattr(module, "SentenceTransformer", FakeModel)
+    articles = [{"pmid": "123", "title": "Aspirin fixture",
+                 "abstract": "Aspirin fixture observation in adults."}]
+    first = module.LiteratureQAPipeline(articles=articles,
+        articles_path=tmp_path / "does-not-exist.json", api_key="offline")
+    second = module.LiteratureQAPipeline(articles=articles, api_key="offline")
+    articles[0]["abstract"] = "Modified caller content"
+    first.articles[0]["title"] = "Modified first pipeline"
+    assert second.articles[0]["title"] == "Aspirin fixture"
+    assert first.abstract_map["123"] == "Aspirin fixture observation in adults."
+    docs = second.retrieve("What was observed with aspirin?")
+    assert [a["pmid"] for a in docs] == ["123"]
+    prompt = module.build_structured_prompt("What was observed with aspirin?", docs)
+    assert "paracetamol" not in prompt.lower()
+    assert "Aspirin fixture observation in adults." in prompt
