@@ -13,6 +13,7 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import streamlit as st
 from src.cloud_bootstrap import prepare_model, configure_api_key
+from src.ui.competition import render_competition_credit
 
 
 @st.cache_resource(show_spinner=False)
@@ -23,6 +24,7 @@ def cached_model_path():
 
 def main():
     st.set_page_config(page_title="Literature Evidence Reading Assistant", page_icon="🧪")
+    render_competition_credit()
     try:
         configure_api_key(st.secrets)
     except (KeyError, FileNotFoundError, ValueError):
@@ -35,7 +37,7 @@ def main():
         st.error("The retrieval model could not be prepared. Please retry shortly or contact the owner.")
         st.stop()
     from src.ui.app import main as render_app
-    render_app()
+    render_app(show_competition_credit=False)
 
 
 if __name__ == "__main__":

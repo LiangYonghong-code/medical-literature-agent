@@ -27,6 +27,7 @@ from src.service import (answer_question, create_pipeline, DEFAULT_CHUNKING_STRA
                          DEFAULT_RETRIEVAL_MODE, DEFAULT_K)
 from src.evaluation.answer_validation import validation_status
 from src.ui.i18n import t
+from src.ui.competition import render_competition_credit
 from src.library import (DEFAULT_LIBRARY_ID, MAX_PERSONAL_LIBRARIES, default_library,
                          personal_library, library_manifest)
 from src.pubmed import import_identifiers, PubMedImportError
@@ -518,23 +519,12 @@ def _render_question_input(lang: str) -> bool:
     return st.button(t(lang, "ask_button"), type="primary", key="ask_question")
 
 
-def _render_competition_credit() -> None:
-    """Display the competition's required bilingual attribution."""
-    st.caption(
-        "**2026 AI Vibe Coding 大赛**  \n"
-        "主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部\n\n"
-        "**2026 AI Vibe Coding Competition**  \n"
-        "Presented by the Division of Intercultural Communication  \n"
-        "School of Humanities and Social Science  \n"
-        "The Chinese University of Hong Kong, Shenzhen"
-    )
-
-
-def main() -> None:
+def main(*, show_competition_credit: bool = True) -> None:
     lang = "en"
     st.set_page_config(page_title=t(lang, "app_title"), page_icon="🧪",
                        layout="centered", initial_sidebar_state="auto")
-    _render_competition_credit()
+    if show_competition_credit:
+        render_competition_credit()
     _ensure_libraries()
     if "pending_library_id" in st.session_state:
         _activate_library(st.session_state.pop("pending_library_id"))
