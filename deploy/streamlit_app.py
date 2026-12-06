@@ -24,20 +24,21 @@ def cached_model_path():
 
 def main():
     st.set_page_config(page_title="Literature Evidence Reading Assistant", page_icon="🧪")
-    render_competition_credit()
     try:
         configure_api_key(st.secrets)
     except (KeyError, FileNotFoundError, ValueError):
         st.error("The app is awaiting its server API configuration. Please contact the owner.")
+        render_competition_credit()
         st.stop()
     try:
         with st.spinner("Preparing the literature retrieval model. First startup may take a few minutes…"):
             os.environ["LITERATURE_MODEL_PATH"] = cached_model_path()
     except Exception:
         st.error("The retrieval model could not be prepared. Please retry shortly or contact the owner.")
+        render_competition_credit()
         st.stop()
     from src.ui.app import main as render_app
-    render_app(show_competition_credit=False)
+    render_app()
 
 
 if __name__ == "__main__":

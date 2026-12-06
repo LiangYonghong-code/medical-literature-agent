@@ -35,8 +35,6 @@ The Chinese University of Hong Kong, Shenzhen
 
 前期项目使用 **Claude** 辅助设计与开发，后续主要使用 **Codex** 讨论方案、实现功能、检查问题和整理文档。应用运行时，**DeepSeek `deepseek-chat`** 根据检索摘要生成回答，**BAAI/bge-small-en-v1.5** 用于向量检索。程序使用 Python 和 Streamlit，开发环境包括 WSL、PowerShell；代码保存在 GitHub，网站部署在 Streamlit Community Cloud。
 
-我负责提出需求、决定网页布局、参与 gold set 参考答案撰写和证据复核、审阅代码，并根据试用反馈决定改进方向；程序代码由 AI 实现，我没有手写或修改程序代码。作品是在我此前与 AI 开发的文献检索、问答和评测项目上继续完善的，没有使用他人的完整项目或现成模板，也没有其他 AI 工具或他人开发协助。具体过程见 [AI 协作日志](AI协作日志.md)。
-
 ### 用户的反馈与改进
 
 两位同学都在 2026 年 12 月 5 日试用，并同意匿名记录和用于参赛。以下内容按用户测试记录整理，使用代号保留隐私。
@@ -98,8 +96,6 @@ Each import accepts up to 50 unique identifiers, with up to five personal librar
 ### AI tools
 
 I used **Claude** in the earlier design and development phase, and **Codex** for subsequent discussion, implementation, testing and documentation. The running app uses **DeepSeek `deepseek-chat`** to generate answers from retrieved abstracts and **BAAI/bge-small-en-v1.5** for embedding retrieval. It is built with Python and Streamlit, developed using WSL and PowerShell, versioned on GitHub and hosted on Streamlit Community Cloud.
-
-I defined requirements, decided the page layout, contributed to gold-set reference answers and evidence review, reviewed code, and chose improvements based on user feedback. AI implemented the program code; I did not write or modify it myself. This work builds on a literature retrieval, question-answering and evaluation project I had already developed with AI. I did not use anyone else's complete project or ready-made template, any additional AI tools, or outside development assistance. The [AI collaboration log](AI协作日志.md) describes the process.
 
 ### User feedback and improvements
 

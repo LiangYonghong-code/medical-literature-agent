@@ -523,8 +523,6 @@ def main(*, show_competition_credit: bool = True) -> None:
     lang = "en"
     st.set_page_config(page_title=t(lang, "app_title"), page_icon="🧪",
                        layout="centered", initial_sidebar_state="auto")
-    if show_competition_credit:
-        render_competition_credit()
     _ensure_libraries()
     if "pending_library_id" in st.session_state:
         _activate_library(st.session_state.pop("pending_library_id"))
@@ -567,6 +565,9 @@ def main(*, show_competition_credit: bool = True) -> None:
         render_result(st.session_state["result"], lang)
     elif st.session_state.get("reading_cards"):
         _render_saved_cards(lang)
+
+    if show_competition_credit:
+        render_competition_credit()
 
 
 def _submit_question(question: str, mode: str, k: int, lang: str) -> None:
