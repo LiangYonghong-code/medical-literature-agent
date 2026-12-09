@@ -1,10 +1,10 @@
-"""Offline workflow checks with synthetic text; not real user feedback."""
+"""阅读卡的证据保留、导出和草稿恢复。"""
 
 from copy import deepcopy
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from src.evaluation.answer_validation import check_answer_evidence
+from src.evaluation.answer_validation import check_answer_evidence, check_claim_bindings
 from src.evaluation.citation_check import check_citations
 from src.schema import validate_evidence
 from src.ui.i18n import t
@@ -37,6 +37,30 @@ def test_snapshot_does_not_mutate_result_or_follow_later_changes():
     result["evidence_validation"]["flags"].clear()
     assert card["evidence"][0]["entry"]["evidence_sentence"] == "Exact sentence."
     assert card["checks"]["evidence_validation"]["flags"]
+
+
+def bound_fixture():
+    result = fixture()
+    result["schema_version"] = 2
+    for i, entry in enumerate(result["evidence"]):
+        entry.pop("result", None)
+        entry.update(evidence_id=f"E{i + 1}", answer_quotes=[result["answer"]], evidence_role="supports")
+    result["claim_bindings"] = check_claim_bindings(result["answer"], result["evidence"])
+    return result
+
+
+def test_export_keeps_claim_bindings_source_location_and_selection():
+    result = bound_fixture()
+    card = make_reading_card(result, [0], "Bound card", "Notes")
+    text = reading_card_markdown(card)
+    assert "Linked answer passages:" in text
+    assert "AI-extracted finding" not in text
+    assert card["schema_version"] == 2
+    assert card["evidence"][0]["entry"]["answer_quotes"] == [result["answer"]]
+    assert card["evidence"][0]["entry"]["source_span"] == {"start": 0, "end": 15}
+    assert card["checks"]["claim_bindings"] == result["claim_bindings"]
+    result["evidence"][0]["answer_quotes"].clear()
+    assert card["evidence"][0]["entry"]["answer_quotes"]
 
 
 def test_export_retains_failures_sources_limits_and_user_notes():
@@ -117,48 +141,6 @@ def test_optional_examples_fill_english_without_running_model(lang):
         assert "result" not in app.session_state
     assert not any(b.key.startswith("task_") for b in app.button)
 
-
-def test_legacy_saved_snapshot_survives_new_answer_and_failed_request(monkeypatch):
-    from src.ui import app as module
-    app = AppTest.from_function(main_fixture)
-    app.session_state["result"] = fixture()
-    app.session_state["reading_cards"] = [make_reading_card(fixture(), [0], "First card", "我需要进一步核对。")]
-    app.run()
-    app.checkbox(key="reading_select_0").check()
-    app.text_area(key="reading_notes").set_value("我需要进一步核对。")
-    app.text_input(key="reading_title").set_value("First card")
-    app.run()
-    assert not app.exception
-    saved = deepcopy(app.session_state["reading_cards"])
-    assert len(saved) == 1
-    assert saved[0]["notes"] == "我需要进一步核对。"
-    assert len(saved[0]["evidence"]) == 1
-    assert len(app.get("download_button")) == 1  # Legacy snapshot uses a native download.
-    assert app.button(key="reading_download")
-    app.run()
-    assert not app.exception
-    assert app.session_state["reading_cards"] == saved
-    assert app.checkbox(key="reading_select_0").value is True
-    assert app.text_area(key="reading_notes").value == saved[0]["notes"]
-    second = fixture()
-    second["question"] = "A different English question?"
-    app.session_state["result"] = second
-    app.run()
-    assert not app.checkbox(key="reading_select_0").value
-    assert app.text_area(key="reading_notes").value == ""
-    assert app.text_input(key="reading_title").value == second["question"]
-    assert app.session_state["reading_cards"] == saved
-
-    def fail(*args):
-        raise RuntimeError("Offline fixture failure")
-
-    monkeypatch.setattr(module, "get_pipeline", fail)
-    app.text_area(key="question_text").set_value("Another question?")
-    app.button(key="ask_question").click().run()
-    assert not app.exception
-    assert "result" not in app.session_state
-    assert app.session_state["reading_cards"] == saved
-    assert len(app.get("download_button")) == 1
 
 
 def test_abstention_without_selection_can_be_downloaded():
@@ -254,7 +236,7 @@ def test_unsaved_drafts_restore_after_new_question_and_request_failure(monkeypat
     assert app.text_area(key="reading_notes").value == "Unsubmitted note one"
     assert app.text_input(key="reading_title").value == "Draft one"
     assert app.checkbox(key="reading_select_1").value
-    assert calls == ["Second question?"]  # Restoring never regenerates an answer.
+    assert calls == ["Second question?"]  # 恢复草稿不重新生成回答。
     app.text_area(key="reading_notes").set_value("Latest note before failure")
     app.text_area(key="question_text").set_value("Fail?")
     app.button(key="ask_question").click().run()

@@ -1,4 +1,4 @@
-"""BM25 与融合的纯函数单测（不加载模型、不调用 API）。"""
+"""检索排序、查询扩展和编码器并发测试。"""
 
 import pytest
 
@@ -66,13 +66,11 @@ def test_expand_query_fires_on_hepatotoxicity_mechanism():
 
 
 def test_expand_query_no_fire_without_mechanism_word():
-    # 有肝毒性词但无机制信号，不该扩（否则会误伤 Q15 这类题）
     q = "What role does glutathione depletion play in paracetamol hepatotoxicity?"
     assert expand_query(q) == q
 
 
 def test_expand_query_no_fire_without_liver_word():
-    # 有机制信号但无肝损伤词，不该扩（如镇痛机制）
     q = "What is the mechanism of paracetamol analgesia?"
     assert expand_query(q) == q
 
@@ -80,6 +78,32 @@ def test_expand_query_no_fire_without_liver_word():
 def test_expand_query_no_fire_without_paracetamol():
     q = "What is the mechanism by which aspirin overdose causes liver injury?"
     assert expand_query(q) == q
+
+
+@pytest.mark.parametrize("query", [
+    "Do studies show paracetamol-associated liver injury at therapeutic doses?",
+    "How many paracetamol-associated liver injury cases were reported?",
+    "How many cases of liver injury were caused by paracetamol overdose?",
+    "How often does paracetamol overdose cause liver injury?",
+    "How is the risk of hepatotoxicity stratified after a paracetamol overdose?",
+    "Does pseudoparacetamol cause liver injury?",
+    "What is the mechanism of acetaminophenlike-associated liver injury?",
+    "Does paracetamol cause liver injury at therapeutic doses?",
+])
+def test_query_expansion_does_not_turn_other_intents_into_overdose_mechanisms(query):
+    assert expand_query(query) == query
+
+
+def test_mechanism_without_overdose_does_not_add_overdose_or_liver_failure():
+    query = "How does acetaminophen cause liver injury at therapeutic doses?"
+    assert expand_query(query) == query + " hepatotoxicity hepatic injury"
+
+
+def test_overdose_mechanism_keeps_existing_retrieval_terms():
+    query = "What is the mechanism by which paracetamol overdose causes liver injury?"
+    assert expand_query(query) == (
+        query + " acetaminophen overdosage poisoning hepatotoxicity liver necrosis "
+        "acute liver failure ALF toxic metabolite reactive metabolite metabolite exhaust")
 
 
 @pytest.mark.parametrize("name,missing", [
@@ -91,7 +115,7 @@ def test_drug_alias_expansion_preserves_question_and_adds_only_missing_name(name
     expanded = expand_drug_aliases(query)
     assert expanded == query + " " + missing
     assert expand_drug_aliases(expanded) == expanded
-    # The actual keyword branch can now match either spelling.
+    # 关键词检索应同时识别两种药名拼写。
     assert {"paracetamol", "acetaminophen"}.issubset(tokenize(expanded))
 
 
@@ -135,7 +159,7 @@ def test_merge_preserves_one_spelling_match_without_expanding_context_size():
     assert merged[-1]["query_ranks"] == [4, 6]
     assert merged[-1]["best_query_index"] == 0
     assert merged[-1]["fused_score"] == rankings[0][3]["fused_score"]
-    assert "query_ranks" not in rankings[0][3]  # don't mutate branch results
+    assert "query_ranks" not in rankings[0][3]  # 保留原始分支结果。
     assert [d["pmid"] for d in merge_query_rankings(rankings[::-1], 5)] == list("ABCED")
 
 
@@ -151,7 +175,8 @@ def test_merge_rejects_missing_or_duplicate_documents(rankings):
 def test_alias_expansion_does_not_disable_existing_mechanism_expansion():
     queries = retrieval_queries("How does acetaminophen cause liver injury?", aliases=True)
     assert len(queries) == 2
-    assert all("ALF" in query for query in queries)
+    assert all(query.endswith("hepatotoxicity hepatic injury") for query in queries)
+    assert all("overdosage" not in query for query in queries)
 
 
 @pytest.mark.parametrize("aliases,expand,expected_calls", [(False, True, 1), (True, True, 2), (True, False, 1)])
@@ -172,3 +197,71 @@ def test_pipeline_uses_full_branch_rankings_but_returns_only_k(aliases, expand, 
     assert [q for q, _ in calls] == retrieval_queries(question, expand=expand, aliases=aliases)
     assert len(calls) == expected_calls
     assert all(k == (6 if expected_calls == 2 else 5) for _, k in calls)
+
+
+def test_bm25_works_without_dense_dependencies_or_api_key():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    code = '''
+import importlib.abc
+import sys
+class RejectDenseImports(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'faiss', 'sentence_transformers', 'torch'}:
+            raise AssertionError(f'Unexpected dense dependency: {fullname}')
+sys.meta_path.insert(0, RejectDenseImports())
+from src import pipeline
+def reject_key(*args, **kwargs):
+    raise AssertionError('Retrieval requested an API key')
+pipeline.load_api_key = reject_key
+pipe = pipeline.LiteratureQAPipeline(retrieval_mode='bm25', embedding_model=object(), articles=[
+    {'pmid': '1', 'title': 'Glutathione', 'abstract': 'Depletion observation.'},
+    {'pmid': '2', 'title': 'History', 'abstract': 'Historical review.'},
+    {'pmid': '3', 'title': 'Treatment', 'abstract': 'Clinical treatment.'},
+])
+assert pipe.api_key is None
+assert pipe.model is None and pipe.index is None and pipe.chunks == []
+assert pipe.retrieval_config['model_limit'] is None
+assert pipe.retrieval_config['chunk_count'] == 0
+assert pipe.retrieve('glutathione', k=1, expand=False)[0]['pmid'] == '1'
+'''
+    completed = subprocess.run([sys.executable, "-c", code],
+                               cwd=Path(__file__).resolve().parents[1],
+                               text=True, capture_output=True, timeout=30)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+
+
+def test_shared_embedding_model_serializes_encoding_and_tokenization():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+    import time
+    from src.retrieval.embeddings import SharedEmbeddingModel
+
+    class Encoder:
+        max_seq_length = 512
+
+        def __init__(self):
+            self.active = self.max_active = 0
+            self.guard = Lock()
+
+        def work(self, value):
+            with self.guard:
+                self.active += 1
+                self.max_active = max(self.active, self.max_active)
+            time.sleep(0.01)
+            with self.guard:
+                self.active -= 1
+            return value
+
+        encode = tokenize = tokenizer = work
+
+    raw = Encoder()
+    shared = SharedEmbeddingModel(raw)
+    calls = [shared.encode, shared.tokenizer, shared.tokenize] * 3
+    with ThreadPoolExecutor(max_workers=9) as executor:
+        futures = [executor.submit(call, i) for i, call in enumerate(calls)]
+        assert [future.result() for future in futures] == list(range(len(calls)))
+    assert raw.max_active == 1
+    assert shared.max_seq_length == 512

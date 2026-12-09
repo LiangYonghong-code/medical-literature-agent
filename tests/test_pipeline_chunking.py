@@ -1,4 +1,4 @@
-"""Real FAISS / BM25 and pipeline flow with deterministic local fake embeddings."""
+"""分块检索、文献去重和索引隔离。"""
 import json
 import re
 
@@ -45,7 +45,7 @@ def corpus(tmp_path, monkeypatch):
              for i in range(1, 6)]
     path = tmp_path / "articles.json"
     path.write_text(json.dumps(data), encoding="utf-8")
-    monkeypatch.setattr(module, "SentenceTransformer", FakeModel)
+    monkeypatch.setattr(module, "load_embedding_model", lambda *args, **kwargs: FakeModel())
     return path, data
 
 
@@ -56,12 +56,17 @@ def make(corpus, **kwargs):
 @pytest.mark.parametrize("mode", ["dense", "hybrid", "bm25"])
 def test_default_indexes_chunks_but_returns_distinct_full_documents(corpus, mode):
     pipe = make(corpus, retrieval_mode=mode)
-    assert pipe.retrieval_config["chunking_strategy"] == "sentence"
-    assert pipe.retrieval_config["chunk_limit"] == 512
-    assert pipe.retrieval_config["chunk_overlap"] == 64
-    assert pipe.index.ntotal == len(pipe.chunks) > len(pipe.articles)
-    assert pipe.article_chunk_counts[0] > 1
-    assert all(c["token_count"] <= 512 for c in pipe.chunks)
+    if mode == "bm25":
+        assert pipe.index is None and pipe.model is None
+        assert pipe.retrieval_config["chunking_strategy"] == "none"
+        assert pipe.retrieval_config["chunk_count"] == 0
+    else:
+        assert pipe.retrieval_config["chunking_strategy"] == "sentence"
+        assert pipe.retrieval_config["chunk_limit"] == 512
+        assert pipe.retrieval_config["chunk_overlap"] == 64
+        assert pipe.index.ntotal == len(pipe.chunks) > len(pipe.articles)
+        assert pipe.article_chunk_counts[0] > 1
+        assert all(c["token_count"] <= 512 for c in pipe.chunks)
     docs = pipe.retrieve("probe", k=5, expand=False)
     assert len(docs) == len({d["pmid"] for d in docs}) == 5
     for doc in docs:
@@ -108,7 +113,7 @@ def test_answer_and_service_keep_full_abstract_and_chunk_provenance(corpus, monk
             "finish_reason": "stop", "usage": {}}
     monkeypatch.setattr(module, "call_llm", completion)
     result = service.answer_question(pipe, "probe")
-    assert len(prompts) == 1  # English: generation only, no extra retrieval API.
+    assert len(prompts) == 1  # 只调用一次模型生成回答。
     assert corpus[1][0]["abstract"] in prompts[0]
     assert result["retrieval_config"]["generation_context"] == "full_abstract"
     assert result["retrieved_articles"][0]["abstract"] == corpus[1][0]["abstract"]
@@ -150,7 +155,7 @@ def test_ui_cache_separates_chunk_configurations(monkeypatch):
 
 
 def test_personal_articles_are_in_memory_isolated_and_used_for_retrieval(monkeypatch, tmp_path):
-    monkeypatch.setattr(module, "SentenceTransformer", FakeModel)
+    monkeypatch.setattr(module, "load_embedding_model", lambda *args, **kwargs: FakeModel())
     articles = [{"pmid": "123", "title": "Aspirin fixture",
                  "abstract": "Aspirin fixture observation in adults."}]
     first = module.LiteratureQAPipeline(articles=articles,
@@ -165,3 +170,29 @@ def test_personal_articles_are_in_memory_isolated_and_used_for_retrieval(monkeyp
     prompt = module.build_structured_prompt("What was observed with aspirin?", docs)
     assert "paracetamol" not in prompt.lower()
     assert "Aspirin fixture observation in adults." in prompt
+
+
+def test_shared_encoder_keeps_personal_indexes_and_corpora_separate(monkeypatch):
+    def reject_load(*args, **kwargs):
+        pytest.fail("An explicitly supplied encoder must not be loaded again")
+    monkeypatch.setattr(module, "load_embedding_model", reject_load)
+    shared = FakeModel()
+    first = module.LiteratureQAPipeline(embedding_model=shared, articles=[
+        {"pmid": "123", "title": "First library", "abstract": "Aspirin finding."}])
+    second = module.LiteratureQAPipeline(embedding_model=shared, articles=[
+        {"pmid": "456", "title": "Second library", "abstract": "Ibuprofen finding."}])
+    assert first.model is second.model is shared
+    assert first.index is not second.index
+    assert first.bm25 is not second.bm25
+    assert first.api_key is None and second.api_key is None
+    assert [a["pmid"] for a in first.retrieve("finding")] == ["123"]
+    assert [a["pmid"] for a in second.retrieve("finding")] == ["456"]
+
+
+@pytest.mark.parametrize("k", [0, -1, 1.5, True])
+def test_invalid_retrieval_count_is_rejected(corpus, k):
+    with pytest.raises(ValueError, match="positive integer"):
+        make(corpus, k=k)
+    pipe = make(corpus)
+    with pytest.raises(ValueError, match="positive integer"):
+        pipe.retrieve("probe", k=k)

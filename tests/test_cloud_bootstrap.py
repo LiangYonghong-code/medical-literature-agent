@@ -1,4 +1,4 @@
-"""Deployment guards; no model download or generation calls."""
+"""云端启动配置与模型文件检查。"""
 import os
 import pytest
 

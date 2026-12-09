@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-09",
+  "scope": "Documentation wording only; evaluation data and review status unchanged.",
+  "edited_documents": [
+    {
+      "path": "data/eval/evidence_binding_v2_20261208/review.md",
+      "before_sha256": "c8043843e634060c87513bacc4b2f27e00c1a1acfdf49c0f80801090f8f7a991",
+      "after_sha256": "a00f6f6fa669ad66cb251cddc2c9b9337e378dfce0b1fa6f132a11c59c74ccd6"
+    },
+    {
+      "path": "data/eval/evidence_binding_v2_20261208/source_packet.md",
+      "before_sha256": "a50f8565a0db8641b363a14515380231afb1b071cd4b378daa2b85dd6e91eb25",
+      "after_sha256": "7ea4e46d2766da46689e9fd35103d4802904535adaa26f74506635b1e5d48c30"
+    },
+    {
+      "path": "data/eval/judge_trial_20261205_v1/source_packet.md",
+      "before_sha256": "cab4e0c2ef2099034893cac1b46bf043eee5b8186e3d27d7cc2a3baa9cd45636",
+      "after_sha256": "9ba55efb9a666ebdeff94c0ca705538eeaf082ac441dc981d32dc94633f71ece"
+    }
+  ],
+  "deduplicated_snapshot": {
+    "old_path": "data/eval/judge_trial_20261205_v1/rubric_snapshot_after_status_update.md",
+    "archived_original": "docs/archive/llm_judge_rubric_v1_draft_2026-12-05.md",
+    "sha256": "5882eabbb211023253aac72360dc14bca134009d729b92738f150150e9e2bff7",
+    "byte_identical": true
+  },
+  "historical_manifests": "Original manifests retain their historical hashes; use this record for edited document versions.",
+  "generator_template": {
+    "path": "scripts/audit_evidence_bindings.py",
+    "change": "Replaced the review label; computation is unchanged."
+  }
+}

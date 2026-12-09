@@ -1,4 +1,4 @@
-"""为 gold set 的题目批量生成系统输出（JSONL），供 scripts/run_eval.py 评测。
+"""批量生成题库回答，写入 JSONL，供 scripts/run_eval.py 评测。
 
 用法（项目根目录下）：
     ~/venv/bin/python scripts/generate_eval_outputs.py --qids Q01-Q10
@@ -21,9 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT))
 
-from src.pipeline import LiteratureQAPipeline  # noqa: E402
+from src.evaluation.metrics import processing_failure  # noqa: E402
 
-DEFAULT_GOLD = ROOT / "data/gold_set/questions_v0.csv"
+DEFAULT_GOLD = ROOT / "data/gold_set/questions_v1.csv"
 DEFAULT_OUT = ROOT / "data/eval/system_outputs.jsonl"
 
 
@@ -65,6 +65,8 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
 
+    from src.pipeline import LiteratureQAPipeline, RetrievalError
+
     with open(args.gold, encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
     by_qid = {r["qid"]: r for r in rows}
@@ -72,18 +74,20 @@ def main() -> int:
     if args.split:
         split_csv = ROOT / "data/gold_set/split_v1.csv"
         if not split_csv.exists():
-            raise SystemExit(f"拆分文件不存在：{split_csv}（先跑 python scripts/make_split.py）")
+            raise SystemExit(f"拆分文件不存在：{split_csv}（先检查固定划分文件；生成工具为 scripts/maintenance/make_split.py）")
         with open(split_csv, encoding="utf-8-sig") as f:
             split_rows = list(csv.DictReader(f))
         allowed = {r["qid"] for r in split_rows if r["split"] == args.split}
         by_qid = {q: r for q, r in by_qid.items() if q in allowed}
 
-    # --split 且未显式给 --qids 时，默认跑该 split 的全部题，避免与默认 Q01-Q10 冲突
+    # 指定 --split 时，默认题目范围改为整个子集。
     if args.all or (args.split and args.qids is None):
         qids = parse_qids("all", list(by_qid))
     else:
         qids = parse_qids(args.qids or "Q01-Q10", list(by_qid))
 
+    if not qids:
+        parser.error("没有符合条件的题目")
     print(f"将生成 {len(qids)} 道题的系统输出：{qids[0]} … {qids[-1]}")
     pipeline = LiteratureQAPipeline()
 
@@ -99,19 +103,20 @@ def main() -> int:
             t0 = time.time()
             try:
                 result = pipeline.answer(question, qid=qid)
-            except Exception as exc:  # 网络/API 等异常：记一条失败记录后继续，不中断整批
-                failed.append((qid, type(exc).__name__))
+            except Exception as exc:
+                failure = "retrieval_error" if isinstance(exc, RetrievalError) else "internal_error"
                 result = {
                     "qid": qid,
                     "question": question,
-                    "answer": f"运行异常：{type(exc).__name__}: {exc}",
+                    "answer": "The request could not be completed.",
                     "answer_status": None,
-                    "compound": "paracetamol",
+                    "compound": "",
                     "target": None,
                     "confidence": None,
                     "limitations": "",
                     "disclaimer": "",
                     "retrieved_pmids": [],
+                    "retrieval_status": "failed" if failure == "retrieval_error" else "unknown",
                     "evidence": [],
                     "contradictory_evidence": [],
                     "citation_check": {
@@ -119,14 +124,17 @@ def main() -> int:
                         "fabricated": [], "citation_accuracy": None,
                         "fabrication_rate": None,
                     },
-                    "evidence_validation": {
-                        "n_raw": 0, "n_kept": 0, "n_verbatim_ok": 0, "flags": [],
-                    },
-                    "parse_error": f"{type(exc).__name__}: {exc}",
-                    "processing_status": "api_error",
-                    "error_type": "api_error",
+                    "evidence_validation": None,
+                    "claim_bindings": None,
+                    "parse_error": None,
+                    "processing_error": f"{type(exc).__name__}: {exc}",
+                    "processing_status": failure,
+                    "error_type": type(exc).__name__,
+                    "validation_status": "failed",
                     "attempts": [],
                 }
+            if failure := processing_failure(result):
+                failed.append((qid, failure))
             result["latency_s"] = round(time.time() - t0, 2)
             f.write(json.dumps(result, ensure_ascii=False) + "\n")
             f.flush()

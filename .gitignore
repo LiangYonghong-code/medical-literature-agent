@@ -1,10 +1,10 @@
-# ===== 本地密钥和配置；配置模板需要提交 =====
+# 本地配置与密钥
 .env
 .env.*
 !.env.example
 .streamlit/secrets.toml
 
-# ===== Python 环境、缓存和构建产物 =====
+# Python 环境、缓存和构建产物
 .venv/
 venv/
 __pycache__/
@@ -21,40 +21,38 @@ dist/
 *.egg-info/
 .ipynb_checkpoints/
 
-# ===== 固定语料快照：运行、离线重建和复现评测所需 =====
-# 仅提交正式 JSON、原始 XML；忽略旧备份、中英对照文档等辅助材料。
+# 默认语料只保留正式 JSON 和原始 XML
 /data/raw/*
 !/data/raw/.gitkeep
 !/data/raw/pubmed_articles.json
 !/data/raw/pubmed_raw.xml
 
-# 可重建的中间数据和索引，不替代上面的固定语料快照。
+# 中间数据和索引
 /data/processed/*
 !/data/processed/.gitkeep
 *.index
 *.faiss
 
-# ===== 本地临时工作和个人辅助材料 =====
+# 临时文件、生成结果和历史归档
 /.tmp_*/
 /outputs/
-/scripts/reannotate_gold_20261116.py
-/scripts/build_reannotation_review_sheet_20261116.py
+/scripts/archive/
 
-# 早期手写学习版本；正式入口是 src/ui/app.py 和 src/pipeline.py。
-/scripts/retrieval_v0.py
-/scripts/rag_demo.py
+/docs/archive/
 
-# 标注备份和中间复核表；正式 gold、拆分、标注规范与审计记录保留。
-/data/gold_set/questions_v0.before_*.csv
-/data/gold_set/review_sheet_2026-11-16_reannotated.md
+/data/gold_set/archive/
 
-# ===== 评测临时结果 =====
-# 不整体忽略 data/eval：baseline 被回归测试读取，各 dev 版本支撑失败分析。
+# 参赛材料仅提交 README 和协作日志
+/competition/*
+!/competition/AI协作日志.md
+!/competition/README.md
+
+# 保留正式评测记录，忽略临时结果
 /data/eval/_tmp_*
 /data/eval/system_outputs*smoke*.jsonl
 /data/eval/report*smoke*.json
 
-# ===== 本地日志、编辑器和系统文件 =====
+# 日志、编辑器和系统文件
 *.log
 *.tmp
 *.swp

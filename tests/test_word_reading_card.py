@@ -1,4 +1,4 @@
-"""Word package contents and UI exports preserve evidence, warnings and edits."""
+"""阅读卡 Word 导出的文件内容与下载交互。"""
 import base64
 from io import BytesIO
 import re
@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 from src.ui.reading_card import make_reading_card, reading_card_download_html
 from src.ui.word_reading_card import reading_card_docx
-from test_reading_card import fixture, main_fixture
+from test_reading_card import fixture, bound_fixture, main_fixture
 
 
 def sample_card():
@@ -74,3 +74,19 @@ def test_abstention_and_legacy_card_without_library_can_export():
     text = '\n'.join(p.text for p in Document(BytesIO(reading_card_docx(card))).paragraphs)
     assert 'Insufficient evidence.' in text and 'No evidence selected.' in text
     assert 'Library not recorded' in text and 'Find more papers.' in text
+
+
+def test_word_preserves_bound_passages_roles_and_source_offsets():
+    result = bound_fixture()
+    card = make_reading_card(result, [0], 'Bound card', 'Notes')
+    text = '\n'.join(p.text for p in Document(BytesIO(reading_card_docx(card))).paragraphs)
+    assert 'Linked answer passage: ' + result['answer'] in text
+    assert 'Evidence role (model assigned): supports' in text
+    assert 'Source span:' in text and 'claim_bindings' in text
+    assert 'AI extracted finding' not in text
+
+
+def test_word_keeps_legacy_summary_distinct_from_answer_bindings():
+    text = '\n'.join(p.text for p in Document(BytesIO(reading_card_docx(sample_card()))).paragraphs)
+    assert 'Legacy model summary (not an answer binding): Fixture finding.' in text
+    assert 'No answer binding recorded.' in text

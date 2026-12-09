@@ -1,4 +1,4 @@
-"""服务层单测：不加载模型、不调用 API。"""
+"""服务层的参数传递与来源信息保留。"""
 
 from src import service
 
@@ -6,6 +6,7 @@ from src import service
 class FakePipeline:
     def answer(self, question, qid=None):
         return {"question": question, "qid": qid, "answer_status": "answered",
+                "answer": "Fixture finding (PMID: 12345678).",
                 "retrieved_articles": self._articles()}
 
     def retrieve(self, question, k=None, expand=True):
@@ -13,9 +14,12 @@ class FakePipeline:
 
     def _articles(self):
         return [{
-            "pmid": 12345678,  # 故意给 int，检查 _slim_article 会转成字符串
+            "pmid": 12345678,  # 用整数 PMID 检查字符串转换。
             "title": "Fake title",
             "abstract": "Fake abstract",
+            "year": "2025",
+            "journal": "Fixture journal",
+            "doi": "10.1234/fixture",
             "fused_score": 0.5,
             "dense_score": -0.1,
             "bm25_score": 2.0,
@@ -40,6 +44,23 @@ def test_answer_question_adds_latency_and_retrieved_articles():
 def test_answer_question_can_skip_retrieved_articles():
     out = service.answer_question(FakePipeline(), "q", include_retrieved=False)
     assert "retrieved_articles" not in out
+
+
+def test_service_preserves_source_metadata_for_both_export_formats():
+    from io import BytesIO
+    from docx import Document
+    from src.ui.reading_card import make_reading_card, reading_card_markdown
+    from src.ui.word_reading_card import reading_card_docx
+
+    result = service.answer_question(FakePipeline(), "Fixture question")
+    card = make_reading_card(result, [], "Fixture card", "")
+    assert card["sources"] == [{"pmid": "12345678", "title": "Fake title",
+                                "year": "2025", "journal": "Fixture journal",
+                                "doi": "10.1234/fixture"}]
+    markdown = reading_card_markdown(card)
+    word = "\n".join(p.text for p in Document(BytesIO(reading_card_docx(card))).paragraphs)
+    for value in ("2025", "Fixture journal", "10.1234/fixture"):
+        assert value in markdown and value in word
 
 
 def test_create_pipeline_forwards_settings(monkeypatch):

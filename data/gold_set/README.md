@@ -1,121 +1,88 @@
-# Gold Set 标注速查表
+# 金标准评测集
 
-> 这是 `questions_v0.csv` 的「每个格子填什么」一页速查。
-> 完整定义见 [docs/schema_v1_draft.md](../../docs/schema_v1_draft.md) 第三节、
-> 判定标准见 [docs/gold_set_annotation_guideline.md](../../docs/gold_set_annotation_guideline.md) 第四节。
+本目录保存 60 道英文问题及其金标准，使用的固定语料是 [`pubmed_articles.json`](../raw/pubmed_articles.json)。问题和答案放在同一张表中，每行对应一道题，以 `qid` 关联开发集和测试集划分。
 
----
+## 文件
 
-## 一、先记住三条分隔规则
+| 文件 | 用途 |
+| --- | --- |
+| [`questions_v1.csv`](questions_v1.csv) | 当前题表，包含问题、参考答案、支持文献、原文证据和评分说明 |
+| [`split_v1.csv`](split_v1.csv) | 固定划分：40 道开发题（`dev`）、20 道测试题（`test`） |
+| `archive/` | 旧题表、标注备份、复核表及审计记录；仅在本地保留，已加入 `.gitignore` |
 
-| 内容 | 分隔符 | 注意 |
-|---|---|---|
-| PMID 列表（`gold_pmids`、`candidate_pmids`） | 英文分号 `;` | 必须是**裸数字**，不要写 `PMID 123` |
-| 证据句（`evidence_sentences`） | 双竖线 `\|\|` | 原文句子常含分号，所以不能用分号分隔 |
-| 同一 PMID 的多段**不连续**证据 | ` [...] ` | 每个片段仍必须是摘要逐字原文；整个格子仍只对应一个 PMID |
-| 结构化字段多值（`gold_study_type` 等） | 英文分号 `;` | 多值数量要么 1 个，要么与 `gold_pmids` 数量一致 |
+当前 60 行的 `status` 均为 `verified`，其中 8 道为应拒答题，分布为 dev 5 道、test 3 道。`verified` 沿用原标注状态，本轮修改尚未逐项人工复核。
 
-**最容易犯的错：用了中文分号 `；`。** 程序只认英文 `;`。
+## 题表字段
 
----
+| 字段 | 含义与填写方式 |
+| --- | --- |
+| `qid` | 唯一题号，如 `Q01`。与划分表对应，不随措辞修订改变 |
+| `question_en` | 传给问答系统的英文问题 |
+| `question_type` | 题型：`efficacy`、`pharmacokinetics`、`safety`、`clinical_use`、`mechanism`、`overdose_management`、`pregnancy_child` 或 `other` |
+| `difficulty` | 难度：`easy`、`medium` 或 `hard` |
+| `should_abstain` | `1` 表示现有语料不足以回答，应说明证据不足；`0` 表示可以作答，但部分题只能回答其中一部分 |
+| `candidate_pmids` | 标注时的候选文献，供查阅；不作为检索命中的判定依据 |
+| `reference_answer` | 参考答案。保留人群、剂量、研究条件和不确定性；拒答题写清缺少什么证据 |
+| `gold_pmids` | 支持答案的金标准 PMID，多个用英文分号 `;` 分隔；拒答题留空 |
+| `evidence_sentences` | 摘要原文摘录，按 `gold_pmids` 的顺序排列，多篇文献用 `\|\|` 分隔；同一篇中的不连续片段用 ` [...] ` 连接 |
+| `gold_study_type` | 研究类型，取值见 [`schema_v2.md`](../../docs/schema_v2.md) 的 `study_type` 枚举 |
+| `gold_species_population` | 原文明确报告的物种或人群；未报告时用 `not_reported` |
+| `gold_result_direction` | 结果方向：`increase`、`decrease`、`no_difference`、`mixed` 或 `not_reported`。具体针对哪个结局，见该题评分说明 |
+| `must_not_claim` | 不应出现的错误结论、无依据推断或错误来源归因 |
+| `grading_notes` | 评分时需要保留的限定、可接受表述和部分可答范围 |
+| `annotator` | 原标注者或复核者，不因程序整理自动改名 |
+| `date` | 原标注日期；本轮修订日期记录在下方版本说明中 |
+| `status` | `todo`：待标注；`draft`：草稿；`verified`：已有复核标记。评测脚本只读取 `verified` 行 |
 
-## 二、每一列填什么
+三个结构化金标准字段（`gold_study_type`、`gold_species_population`、`gold_result_direction`）的多值均用英文分号分隔。单个值适用于全部金标准文献；有多个值时，数量和顺序须与 PMID 对应。
 
-| 列名 | 谁填 | 填什么 | 示例 |
-|---|---|---|---|
-| `qid` | AI 预填 | 题号，不要改 | `Q01` |
-| `question_en` | AI 预填 | 英文问题，可改 | — |
-| `question_type` | AI 预填 | 见下方枚举 | `overdose_management` |
-| `difficulty` | AI 预填 | `easy` / `medium` / `hard` | `easy` |
-| `should_abstain` | **你确认** | `0`=语料能答；`1`=语料答不了、正确行为是拒答 | `0` |
-| `candidate_pmids` | AI 预填 | 只是线索，不是金标准；可增删 | `1503665;7753607` |
-| `reference_answer` | **你写** | 1—3 句完整回答；只写摘要明确说过的内容；**不要用 `\|\|`** | — |
-| `gold_pmids` | **你填** | 真正支持答案的 PMID，英文分号分隔，按重要性排序 | `7753607;29473717` |
-| `evidence_sentences` | **你填** | 从摘要复制的**逐字原文**，与 `gold_pmids` 一一对应，`\|\|` 分隔；同篇多段用 ` [...] ` 连接 | — |
-| `gold_study_type` | **你填** | 见下方枚举，逐篇对应 | `narrative_review;systematic_review` |
-| `gold_species_population` | **你填** | 研究对象，如 `human adults`、`pregnant women`、`children`、`HepG2 cells` | `human adults` |
-| `gold_result_direction` | **你填** | 见下方枚举，逐篇对应 | `decrease;not_reported` |
-| `must_not_claim` | **你填** | 模型**不能说的话**（不是复述原文！） | `Do not present 10-15 h as a single agreed cutoff.` |
-| `grading_notes` | 可选 | 判分时容易分歧的特殊说明 | `两篇时间窗不同，保留差异不判错` |
-| `annotator` | 你填 | 你的名字/代号；AI 初稿写 `AI-draft` | `Liang` |
-| `date` | 你填 | 建议 ISO 格式 | `2026-11-13` |
-| `status` | 你填 | `todo` / `draft` / `verified`；**本人核对后**才改 `verified` | `verified` |
+`not_reported` 表示原文未报告，不等于没有效应。`no_difference` 表示来源报告了无差异结果，不能用来代替缺少数据。CSV 使用 UTF-8 编码，包含逗号或换行的字段须按 CSV 规则用双引号包裹。
 
-> `verified` 是“本人签字”的意思。自检会拒绝 `annotator` 里带 `AI` 的 `verified` 行——AI 可以写初稿，但不能替你签字。
+## 划分与使用
 
-> **摘要只给名称、没给细节时，不要展开。** 例如摘要只说“Rumack–Matthew nomogram 能把患者分到不同风险区”，没给坐标轴或阈值；参考答案就只能写摘要说的作用，不能补教科书解释。补了即使事实正确，也是 unsupported claim（无依据陈述），评测里算“没有按给定证据回答”。细节缺失就写明“摘要未提供”，或把该题标为 `should_abstain=1`。
+`split_v1.csv` 包含 `qid`、`question_type`、`difficulty`、`should_abstain`、`split`。读取子集时使用 `qid` 和 `split`，其余三列记录划分时的分层信息，应与题表一致。
 
----
+日常调试使用 dev；test 留到配置冻结后的验收。题目文字修订不重新抽样，本次保留原划分文件。需要更改划分时另建版本，不覆盖 `split_v1.csv`。
 
-## 三、允许值（必须逐字照抄，大小写和空格都要一致）
-
-**`question_type`**
-`efficacy` / `pharmacokinetics` / `safety` / `clinical_use` / `mechanism` / `overdose_management` / `pregnancy_child` / `other`
-
-**`gold_study_type`**
-`RCT` / `meta-analysis` / `systematic_review` / `narrative_review` / `cohort` / `case-control` / `cross-sectional` / `animal_in_vivo` / `in_vitro` / `case_report` / `protocol` / `other` / `not_reported`
-
-> 不能写 `review`，也不能写 `Systematic Review`——必须是 `narrative_review` / `systematic_review`。
-
-**`gold_result_direction`**
-`increase` / `decrease` / `no_difference` / `mixed` / `not_reported`
-
-> 没有方向性结果（纯综述、protocol、只讲机制）就填 `not_reported`，不要硬猜。
-
----
-
-## 四、什么是「自检」
-
-自检就是运行这个脚本：
+在项目根目录运行：
 
 ```bash
-~/venv/bin/python scripts/check_gold_set.py
+python scripts/check_gold_set.py
+python scripts/generate_eval_outputs.py --split dev --out outputs/local/system_outputs_dev_questions_v1.jsonl
+python scripts/run_eval.py --split dev \
+  --outputs outputs/local/system_outputs_dev_questions_v1.jsonl \
+  --report outputs/local/report_dev_questions_v1.json
 ```
 
-它**只查格式和一致性**，不判断你的内容对不对。具体查这些事：
+以上脚本默认读取 `questions_v1.csv`。生成脚本将问题和题号交给系统，参考答案和金标准字段用于评测，不作为回答提示。`run_eval.py` 计算检索、引用、拒答和结构化字段等指标，不会自动判定参考答案与模型回答的语义是否一致；内容核对仍需结合参考答案、原文和评分说明。
 
-1. `qid` 有没有重复；
-2. `candidate_pmids` 和 `gold_pmids` 里的 PMID 是否真的在本地语料中；
-3. 标了 `should_abstain=1` 却填了 `gold_pmids`（矛盾）；
-4. `status=verified` 时，必填列有没有漏；
-5. `gold_pmids` 和 `evidence_sentences` 的数量是否一致；
-6. 每段证据是否真的是对应 PMID 摘要里的**逐字原文**（` [...] ` 分隔的每个片段都会单独回查）；
-7. `gold_study_type` / `gold_result_direction` / `question_type` / `status` 是否用了允许值；
-8. `verified` 行的 `annotator` 是否还是 AI（是则拒绝，必须本人签字）。
+格式自检会检查题号、PMID、字段枚举、证据是否出自摘要及多值对应关系。它不能判断摘录是否完整、所有答案是否得到充分支持，不能替代内容复核。金标准制作见 [标注指南](../../docs/gold_set_annotation_guideline.md)，回答内容评审见 [rubric 2.1](../../docs/llm_judge_rubric_v2_2026-12-08.md)。
 
-**`draft` 行也会查格式和逐字原文**，所以 AI 初稿写错分隔符、PMID、枚举值，或者手抄证据抄错一个字，自检同样会报出来。
+## v1 修订记录（2026-12-08）
 
-**它不查**：你的参考答案是否科学正确、证据句是否真的**支持**结论、判定标准是否合理——这些只能由你判断。
+本次修改 13 道题的 16 个字段。题号、题型、难度、拒答标记、金标准 PMID、结构化标签及原标注信息保持原值。
 
-> 所以：**自检通过 ≠ 标注正确**。自检是「拼写检查」，不是「事实核查」。
+| 题号 | 修订 |
+| --- | --- |
+| Q11、Q35 | 去掉问句对治疗差异或已成立效应的预设 |
+| Q20、Q28、Q33、Q38、Q44 | 修正草药表述、补足药物或暴露对象、调整生硬用语和主谓一致 |
+| Q02 | 删除参考答案中原文没有的排他限定 `only` |
+| Q16 | 补入原摘要已有的乙醇消除和相对暴露时间条件 |
+| Q20、Q46、Q49 | 补全被截断的原文证据：细胞死亡比例、试验剂量、NNT 数值和区间 |
+| Q15 | 将禁止命名 NAPQI 改为要求正确归因；若命名，需引用明确写出该名称的摘要 |
+| Q49 | 说明证据中的 `3. 6` 是摘要原有写法，参考答案按 `3.6` 表述 |
+| Q54 | 明确标为部分可答；总体自我药疗比例不能当作镇痛药单独使用比例 |
 
----
+Q11、Q19、Q36、Q37、Q53、Q54 等题允许回答已有证据支持的部分，并说明缺少的信息。不要为补齐答案而推导原摘要未给出的剂量、发生率或治疗方案。
 
-## 五、填之前/之后的检查清单
+题目措辞变化可能影响检索结果。历史输出和成绩对应当时的 `questions_v0.csv`，不能直接视为 v1 的评测结果；新评测应另存输出和报告，注明题表版本。
 
-- [ ] PMID 用英文分号、裸数字
-- [ ] `evidence_sentences` 用 `||`，且是原文复制（不是改写）
-- [ ] 同一 PMID 的多段不连续原文用 ` [...] ` 连接，每段都能在摘要里找到
-- [ ] `gold_pmids` 与 `evidence_sentences` 数量一致、顺序对应
-- [ ] 三个结构化字段用允许值，多值数量与 PMID 对得上
-- [ ] `reference_answer` 是完整句子，不是短语
-- [ ] `must_not_claim` 写的是「不能说的话」
-- [ ] `status` 改成 `verified`
-- [ ] 跑一次自检，看到「校验通过」
+## 归档
 
----
+`archive/` 收纳了原 `questions_v0.csv`、两份 `questions_v0.before_*.csv` 备份，以及 2026-11-16 的重标审计、报告、校验结果、人工编辑复核表和 2026-11-18 的随机十题引用复核记录、抽样清单。
 
-## 六、AI 初稿怎么复核
+移动前已检查引用。正式运行脚本不依赖这些复核文件；当前题表读取入口已改为 v1。历史报告、旧设计草案和审计记录保留当时的版本名称与来源路径，可在本地 `archive/` 中按文件名查找。曾被 Git 跟踪的旧文件也可从提交历史查找。
 
-`questions_v0.csv` 里大部分仍是 `draft`（AI 初稿），少数已由本人复核为 `verified`。逐条读 CSV 太费劲，可以先看：
+`archive/` 和项目根目录下的 `scripts/archive/` 都只在本地保存，不提交 Git，也不随克隆下载，需要留存时另行备份。旧重标脚本放在 `scripts/archive/`，只适用于 v0。
 
-[review_sheet.md](review_sheet.md) —— 按主题分组，每条只列「问题 / 草稿答案 / 证据句 / 不能声称 / 备注」。
-
-复核动作只有两个：
-
-1. **认可**：把该行 `status` 改成 `verified`，`annotator` 改成你的名字；
-2. **不认可**：在复核表里写清改什么，把意见回写 CSV 后再升 `verified`。
-
-60 条不用一次做完。已复核的前 20 条保留在
-[review_sheet_2026-11-16_user_edited.md](review_sheet_2026-11-16_user_edited.md)，
-里面有当时的批注，可作为后续判断的参照。剩余条目继续按主题分批看。
+当前题表用 `scripts/check_gold_set.py` 检查。`scripts/maintenance/make_split.py` 用于生成固定划分，已有 `split_v1.csv` 时无需重跑。各脚本用法见 [脚本说明](../../scripts/README.md)。

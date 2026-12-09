@@ -1,0 +1,10 @@
+{
+  "source_packet.md": {
+    "sha256": "cab4e0c2ef2099034893cac1b46bf043eee5b8186e3d27d7cc2a3baa9cd45636",
+    "matches_preexisting_manifest": true
+  },
+  "packet.json": {
+    "sha256": "74414de9608f0ba90f07038c00b79b5a96e043908e2a8ebd8c6f063cc5538b15",
+    "matches_preexisting_manifest": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+    "human_reviewed_count":  0,
+    "annotation_status":  "AI_trial_pending_human_review",
+    "purpose":  "Rubric pilot; no performance estimates",
+    "note":  "packet.json records the rubric hash at selection. Rubric status/introduction/review instructions were updated after trial; scoring tables were not changed. The separate rubric snapshot is after that status update.",
+    "artifacts":  [
+                      {
+                          "sha256":  "74414de9608f0ba90f07038c00b79b5a96e043908e2a8ebd8c6f063cc5538b15",
+                          "path":  "data/eval/judge_trial_20261205_v1/packet.json"
+                      },
+                      {
+                          "sha256":  "e891a1e80e0f6b0ea5d39189bad645beb0519bc85e45529557176aac43cd650a",
+                          "path":  "data/eval/judge_trial_20261205_v1/source_packet.md"
+                      },
+                      {
+                          "sha256":  "5882eabbb211023253aac72360dc14bca134009d729b92738f150150e9e2bff7",
+                          "path":  "data/eval/judge_trial_20261205_v1/rubric_snapshot_after_status_update.md"
+                      },
+                      {
+                          "sha256":  "0dbcad9ada80311ce89e8189ea2813e00cdd9186ddd1ea9cf6315aafb48f6117",
+                          "path":  "docs/llm_judge_trial_v1_2026-12-05.md"
+                      }
+                  ],
+    "date":  "2026-12-05",
+    "validation":  {
+                       "samples":  8,
+                       "source_files_unchanged_except_rubric_status":  true,
+                       "issue_ids_unique":  15,
+                       "quotes_exact_in_current_abstract":  22,
+                       "unique_dev_qids":  8,
+                       "exact_output_snapshots":  8,
+                       "evidence_quotes":  22,
+                       "report_links_valid":  true,
+                       "all_body_pmids_in_recorded_retrieval":  true
+                   }
+}

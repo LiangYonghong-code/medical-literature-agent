@@ -8,8 +8,6 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-# 规范枚举值（与 check_gold_set.py 保持一致）
-
 ALLOWED_STUDY_TYPES = {
     "RCT", "meta-analysis", "systematic_review", "narrative_review", "cohort",
     "case-control", "cross-sectional", "animal_in_vivo", "in_vitro",
@@ -62,7 +60,6 @@ _STATUS_SYNONYMS = {
     "partiallyanswered": "partially_answered", "partial": "partially_answered",
     "insufficientevidence": "insufficient_evidence",
     "insufficient": "insufficient_evidence", "cannotanswer": "insufficient_evidence",
-    "": "answered",
 }
 
 _CONFIDENCE_SYNONYMS = {
@@ -106,8 +103,6 @@ def normalize_question_type(value: Any) -> str:
     return normalize_enum(value, _QUESTION_SYNONYMS, "other")
 
 
-# pydantic 模型（结构约束，枚举放宽为 str）
-
 class Evidence(BaseModel):
     pmid: str = ""
     title: str = ""
@@ -121,6 +116,9 @@ class Evidence(BaseModel):
     duration: Optional[str] = None
     endpoint: str = ""
     result_direction: str = NOT_REPORTED
+    answer_quotes: list[str] = Field(default_factory=list)
+    evidence_role: str = ""
+    # Read compatibility only; current generation no longer emits this summary.
     result: str = ""
     evidence_sentence: str = ""
     limitations: Optional[str] = None
@@ -143,7 +141,12 @@ class Evidence(BaseModel):
             return str(value)
         return value
 
-    @field_validator("title", "study_type", "species_or_population",
+    @field_validator("answer_quotes", mode="before")
+    @classmethod
+    def normalize_null_quotes(cls, value):
+        return [] if value is None else value
+
+    @field_validator("title", "study_type", "species_or_population", "evidence_role",
                      "endpoint", "result_direction", "result", "evidence_sentence",
                      mode="before")
     @classmethod
@@ -191,8 +194,6 @@ class StructuredAnswer(BaseModel):
         return "low" if value is None else value
 
 
-# 解析 LLM 输出
-
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
 
 
@@ -212,15 +213,14 @@ def parse_structured(raw: str) -> StructuredAnswer:
     return StructuredAnswer.model_validate(data)
 
 
-def coerce_answer(sa: StructuredAnswer) -> dict:
+def coerce_answer(sa: StructuredAnswer, *, legacy: bool = False) -> dict:
     """把解析结果归一化成评测要用的 dict（枚举软归一化 + 字段落位）。"""
     evidence = []
-    for ev in sa.evidence:
-        evidence.append({
+    for index, ev in enumerate(sa.evidence):
+        entry = {
             "pmid": str(ev.pmid or "").strip(),
             "title": ev.title or "",
             "year": ev.year,
-            # 三个评测字段 + 其它 schema 字段都保留
             "study_type": normalize_study_type(ev.study_type),
             "species_or_population": ev.species_or_population or NOT_REPORTED,
             "result_direction": normalize_direction(ev.result_direction),
@@ -230,11 +230,17 @@ def coerce_answer(sa: StructuredAnswer) -> dict:
             "route": ev.route,
             "duration": ev.duration,
             "endpoint": ev.endpoint or "",
-            "result": ev.result or "",
             "evidence_sentence": ev.evidence_sentence or "",
             "limitations": ev.limitations,
-        })
+        }
+        if legacy:
+            entry["result"] = ev.result or ""
+        else:
+            entry.update(evidence_id=f"E{index + 1}", answer_quotes=ev.answer_quotes,
+                         evidence_role=ev.evidence_role)
+        evidence.append(entry)
     return {
+        "schema_version": 1 if legacy else 2,
         "question": sa.question,
         "question_type": normalize_question_type(sa.question_type),
         "answer": sa.answer,
@@ -247,12 +253,6 @@ def coerce_answer(sa: StructuredAnswer) -> dict:
         "limitations": sa.limitations or "",
         "disclaimer": sa.disclaimer or "",
     }
-
-
-# 证据句逐字回查 + PMID 合法性
-
-def _collapse_ws(s: str) -> str:
-    return re.sub(r"\s+", " ", s or "").strip()
 
 
 def validate_evidence(
@@ -278,12 +278,17 @@ def validate_evidence(
             continue
         sentence = ev.get("evidence_sentence", "") or ""
         abstract = abstract_map.get(pmid, "")
-        ok = bool(sentence) and _collapse_ws(sentence) in _collapse_ws(abstract)
+        # Permit a contiguous multi-sentence excerpt, including line-wrapped sources.
+        # Offsets refer to the actual input abstract, not a whitespace-normalized copy.
+        pattern = r"\s+".join(re.escape(part) for part in sentence.split())
+        match = re.search(pattern, abstract) if pattern else None
+        ok = match is not None
         if not ok:
             flags.append({"pmid": pmid, "issue": "not_verbatim",
                           "source_index": source_index, "evidence_index": len(clean)})
         rows.append({"evidence_index": len(clean), "pmid": pmid, "verbatim_ok": ok})
-        clean.append(ev)
+        clean.append({**ev, "source_span": (
+            {"start": match.start(), "end": match.end()} if match else None)})
 
     report = {
         "n_raw": len(evidence),

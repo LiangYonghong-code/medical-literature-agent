@@ -1,4 +1,4 @@
-"""Boundary contracts independent of dev questions and ranking metrics."""
+"""句子与段落边界及原文位置。"""
 import pytest
 from src.retrieval.text_boundaries import sentence_boundaries
 

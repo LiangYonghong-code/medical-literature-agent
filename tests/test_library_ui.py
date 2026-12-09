@@ -1,4 +1,4 @@
-"""Library isolation and switching; synthetic metadata and no model/network calls."""
+"""文献库的会话隔离、切换和缓存。"""
 from copy import deepcopy
 import hashlib
 import json
@@ -40,13 +40,16 @@ def import_library(app, name="My papers", pmid="123"):
 @pytest.fixture
 def fake_services(monkeypatch):
     pipelines, questions = [], []
+    shared_model = object()
     monkeypatch.setattr(module, "import_identifiers", lambda text: report(text.strip()))
+    monkeypatch.setattr(module, "get_embedding_model", lambda model_name: shared_model)
 
     class Pipeline:
         def __init__(self, articles):
             self.articles = deepcopy(articles)
 
     def create(**kwargs):
+        assert kwargs["embedding_model"] is shared_model
         pipe = Pipeline(kwargs["articles"])
         pipelines.append(pipe)
         return pipe
@@ -87,8 +90,63 @@ def test_two_sessions_never_share_personal_libraries_pipelines_or_notes(fake_ser
     pipelines, _ = fake_services
     assert len(pipelines) == 2 and pipelines[0] is not pipelines[1]
     ask(first, "Another question in the same library?")
-    assert len(pipelines) == 2  # Per-session active pipeline is reused.
+    assert len(pipelines) == 2  # 同一会话复用当前文献库的 pipeline。
     assert hashlib.sha256(DEFAULT_PATH.read_bytes()).hexdigest() == before
+
+
+def test_switching_back_reuses_personal_index_and_cache_stays_in_session(fake_services):
+    app = open_app()
+    first = import_library(app, "First", "123")
+    ask(app, "Question in first library?")
+    second = import_library(app, "Second", "456")
+    ask(app, "Question in second library?")
+    app.selectbox(key="library_select").select(first).run()
+    ask(app, "Another question in first library?")
+    pipelines, questions = fake_services
+    assert len(pipelines) == 2
+    assert questions[0][0] is questions[2][0]
+    assert questions[1][0] is not questions[0][0]
+    assert len(app.session_state["personal_pipelines"]) == 2
+    assert second in app.session_state["libraries"]
+
+
+def test_personal_index_cache_evicts_oldest_configuration(monkeypatch):
+    library = personal_library("Fixture", report())
+    state = {"libraries": {library["id"]: library}, "library_id": library["id"]}
+    monkeypatch.setattr(module.st, "session_state", state)
+    monkeypatch.setattr(module, "get_embedding_model", lambda name: object())
+    created = []
+
+    def create(**kwargs):
+        pipeline = object()
+        created.append(pipeline)
+        return pipeline
+
+    monkeypatch.setattr(module, "create_pipeline", create)
+    first = module._pipeline_for_library("hybrid", 1)
+    for k in range(2, module.MAX_PERSONAL_LIBRARIES + 2):
+        module._pipeline_for_library("hybrid", k)
+    assert len(state["personal_pipelines"]) == module.MAX_PERSONAL_LIBRARIES
+    assert module._pipeline_for_library("hybrid", 1) is not first
+    assert len(created) == module.MAX_PERSONAL_LIBRARIES + 2
+
+
+def test_shared_embedding_cache_depends_only_on_public_model_name(monkeypatch):
+    calls = []
+
+    def load(name, **kwargs):
+        calls.append(name)
+        return object()
+
+    module.get_embedding_model.clear()
+    monkeypatch.setattr(module, "load_embedding_model", load)
+    try:
+        first = module.get_embedding_model("fixture-model-a")
+        assert module.get_embedding_model("fixture-model-a") is first
+        assert module.get_embedding_model("fixture-model-b") is not first
+        assert calls == ["fixture-model-a", "fixture-model-b"]
+    finally:
+        module.get_embedding_model.clear()
 
 
 def test_switching_libraries_restores_the_right_answer_draft_and_export(fake_services):

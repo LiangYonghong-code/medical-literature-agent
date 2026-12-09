@@ -37,12 +37,22 @@ def evidence_check(result: dict, index: int) -> str:
     return "verbatim_unknown"
 
 
+def binding_check(result: dict, index: int) -> str:
+    evidence = result.get("evidence") or []
+    for row in (result.get("claim_bindings") or {}).get("rows", []):
+        if (row.get("evidence_index") == index and index < len(evidence)
+                and row.get("pmid") == evidence[index].get("pmid")):
+            return "binding_bad" if row.get("issues") or not row.get("bindings") else "binding_ok"
+    return "binding_unknown"
+
+
 def make_reading_card(result: dict, selected: list[int], title: str, notes: str) -> dict:
     """Snapshot selected evidence while retaining the complete answer and its warnings."""
     evidence = result.get("evidence") or []
     indices = sorted(set(i for i in selected if 0 <= i < len(evidence)))
     return deepcopy({
-        "version": 4,
+        "version": 5,
+        "schema_version": result.get("schema_version", 1),
         "id": uuid4().hex,
         "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "title": title.strip() or "Literature reading card",
@@ -57,8 +67,9 @@ def make_reading_card(result: dict, selected: list[int], title: str, notes: str)
         "library": result.get("library") or {},
         "source_warnings": source_warnings(result),
         "checks": {key: result.get(key) for key in (
-            "citation_check", "evidence_validation", "citation_consistency", "parse_error")},
+            "citation_check", "evidence_validation", "citation_consistency", "claim_bindings", "parse_error")},
         "evidence": [{"index": i, "check": evidence_check(result, i),
+                      "binding_check": binding_check(result, i),
                       "entry": evidence[i]} for i in indices],
         "answer_pmids": extract_citations(result.get("answer") or ""),
         "sources": [{key: article.get(key) or "" for key in ("pmid", "title", "year", "journal", "doi")}
@@ -138,17 +149,25 @@ def reading_card_markdown(card: dict) -> str:
     for item in card["evidence"]:
         ev = item["entry"]
         lines.extend([
-            f"### Evidence {item['index'] + 1}",
+            f"### Evidence {ev.get('evidence_id') or item['index'] + 1}",
             _literal(ev.get("title") or "Untitled"),
             f"逐字检查 / Verbatim check: {item['check']}",
-            "AI 提取的观点 / AI-extracted finding:", _literal(ev.get("result")),
+            "对应回答片段 / Linked answer passages:",
+            *[_literal(quote) for quote in ev.get("answer_quotes", [])],
+            f"片段绑定检查 / Answer binding check: {item.get('binding_check', 'binding_unknown')}",
+            "证据角色（模型标记）/ Evidence role (model assigned):", _literal(ev.get("evidence_role")),
             "英文证据原句 / Original evidence:", _literal(ev.get("evidence_sentence")),
             "来源字段与局限 / Source fields and limitations:",
             _literal(json.dumps({k: ev.get(k) for k in (
                 "pmid", "year", "study_type", "species_or_population", "intervention",
-                "dose", "dose_unit", "route", "duration", "endpoint", "result_direction",
+                "dose", "dose_unit", "route", "duration", "endpoint", "result_direction", "evidence_id", "source_span",
                 "limitations")}, ensure_ascii=False, indent=2)), "",
         ])
+        if not ev.get("answer_quotes"):
+            lines.append("未记录回答绑定 / No answer binding recorded.")
+        if ev.get("result"):
+            lines.extend(["历史模型概括（非回答绑定）/ Legacy model summary (not an answer binding):",
+                          _literal(ev["result"])])
         pmid = str(ev.get("pmid") or "")
         if re.fullmatch(r"[1-9]\d{0,8}", pmid):
             lines.extend([f"[PubMed · {pmid}](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)", ""])

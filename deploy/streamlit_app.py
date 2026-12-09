@@ -2,6 +2,7 @@
 from pathlib import Path
 import os
 import sys
+import logging
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -14,6 +15,8 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 import streamlit as st
 from src.cloud_bootstrap import prepare_model, configure_api_key
 from src.ui.competition import render_competition_credit
+
+logger = logging.getLogger(__name__)
 
 
 @st.cache_resource(show_spinner=False)
@@ -33,7 +36,8 @@ def main():
     try:
         with st.spinner("Preparing the literature retrieval model. First startup may take a few minutes…"):
             os.environ["LITERATURE_MODEL_PATH"] = cached_model_path()
-    except Exception:
+    except Exception as exc:
+        logger.error("Retrieval model preparation failed (%s)", type(exc).__name__)
         st.error("The retrieval model could not be prepared. Please retry shortly or contact the owner.")
         render_competition_credit()
         st.stop()

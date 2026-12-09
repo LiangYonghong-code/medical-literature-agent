@@ -1,9 +1,9 @@
-"""评测入口：gold set + 系统输出 -> v1 指标报告。
+"""评测入口：gold set + 系统输出 -> 指标与程序校验报告。
 
 用法（项目根目录下）：
     ~/venv/bin/python scripts/run_eval.py
     ~/venv/bin/python scripts/run_eval.py \
-        --gold data/gold_set/questions_v0.csv \
+        --gold data/gold_set/questions_v1.csv \
         --outputs data/eval/system_outputs.jsonl
 
 系统输出文件（JSONL，一行一道题）字段契约：
@@ -16,13 +16,17 @@
     {"pmid": "12345678", "study_type": "narrative_review",
      "species_or_population": "human adults", "result_direction": "increase"}
   ],
-  "processing_status": "success",          // success | parse_failed | api_error（历史文件可缺省）
-  "parse_error": null,                      // 技术失败原因；非空即视为未成功
+  "processing_status": "success",          // 另有 parse_failed | api_error | retrieval_error | internal_error
+  "retrieval_status": "success",           // success | failed | unknown（历史文件可缺省）
+  "parse_error": null,                      // 解析失败原因；兼容历史技术失败记录
   "attempts": []                            // 每次调用原始输出/finish_reason/usage
 }
 
 只有 `status=verified` 的 gold 行参与评测；没有 verified 行时脚本会提示先标注。
 评测会单独统计技术失败（processing），拒答准确率的分母不含技术失败题。
+另汇总已保存的原文核验和回答绑定报告，缺失的历史检查记为未知。
+题目通过率只以已检查且适用的题目为分母；证据通过率以有核验记录的原始证据条数为分母。
+检索状态未知的失败题不算检索未命中。程序检查不代替语义 judge，见 docs/schema_v2.md。
 """
 
 from __future__ import annotations
@@ -38,7 +42,7 @@ sys.path.append(str(ROOT))
 
 from src.evaluation.metrics import evaluate  # noqa: E402
 
-DEFAULT_GOLD = ROOT / "data/gold_set/questions_v0.csv"
+DEFAULT_GOLD = ROOT / "data/gold_set/questions_v1.csv"
 DEFAULT_OUTPUTS = ROOT / "data/eval/system_outputs.jsonl"
 DEFAULT_REPORT = ROOT / "data/eval/report.json"
 DEFAULT_CORPUS = ROOT / "data/raw/pubmed_articles.json"
@@ -95,14 +99,36 @@ def print_report(summary: dict) -> None:
               f"技术失败={p['n_failed']}")
         if p["failed_qids"]:
             print("  失败 qid:", ", ".join(p["failed_qids"]))
+        for status, qids in p.get("failures_by_status", {}).items():
+            print(f"  {status}: {len(qids)} ({', '.join(qids)})")
 
     r = summary["retrieval"]
     print(f"\n[检索] n={r['n']}  hit@k={pct(r['hit_rate'])}  "
           f"recall={num(r['mean_recall'])}  MRR={num(r['mrr'])}")
+    if r.get("unknown_qids"):
+        print("  检索结果未知（不计入上述分母）:", ", ".join(r["unknown_qids"]))
 
     c = summary["citation"]
     print(f"\n[引用] 总数={c['n_cited']}  可追溯={c['valid']} ({pct(c['citation_accuracy'])})  "
-          f"语料内未检索到={c['not_retrieved']}  编造={c['fabricated']} ({pct(c['fabrication_rate'])})")
+          f"语料内未检索到={c['not_retrieved']}  语料外={c['fabricated']} ({pct(c['fabrication_rate'])})")
+
+    checks = summary.get("program_checks", {})
+    for key, label in (("verbatim", "原文核验"), ("claim_bindings", "回答绑定")):
+        if key not in checks:
+            continue
+        check = checks[key]
+        print(f"\n[{label}] 题目通过={check['n_passed']}/{check['n_checked']} "
+              f"({pct(check['pass_rate'])})  失败={check['n_failed']}  "
+              f"未知={check['n_not_checked']}  不适用={check['n_not_applicable']}")
+        if key == "verbatim":
+            print(f"  证据通过={check['n_verbatim_ok']}/{check['n_raw']} "
+                  f"({pct(check['evidence_pass_rate'])})")
+        if check["failed_qids"]:
+            print("  失败 qid:", ", ".join(check["failed_qids"]))
+        if check["not_checked_qids"]:
+            print("  未知 qid:", ", ".join(check["not_checked_qids"]))
+    if checks:
+        print("  以上为程序检查，不表示科学结论已经获得证据支持。")
 
     a = summary["abstention"]
     print(f"\n[拒答] 准确率={pct(a['accuracy'])}  n={a['n']}  "
@@ -117,7 +143,7 @@ def print_report(summary: dict) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="项目一 v1 评测")
+    parser = argparse.ArgumentParser(description="文献问答评测")
     parser.add_argument("--gold", type=Path, default=DEFAULT_GOLD)
     parser.add_argument("--outputs", type=Path, default=DEFAULT_OUTPUTS)
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
@@ -130,14 +156,13 @@ def main() -> int:
     if args.split:
         split_csv = ROOT / "data/gold_set/split_v1.csv"
         if not split_csv.exists():
-            raise SystemExit(f"拆分文件不存在：{split_csv}（先跑 python scripts/make_split.py）")
+            raise SystemExit(f"拆分文件不存在：{split_csv}（先检查固定划分文件；生成工具为 scripts/maintenance/make_split.py）")
         with open(split_csv, encoding="utf-8-sig") as f:
             allowed = {r["qid"] for r in csv.DictReader(f) if r["split"] == args.split}
         gold_rows = [r for r in gold_rows if r["qid"] in allowed]
     if not gold_rows:
         print("没有符合条件（status=verified 且匹配 split）的 gold 行。")
-        print("下一步：按 docs/gold_set_annotation_guideline.md 先标注 10 条（Q01—Q10），")
-        print("        再把对应系统输出写到", args.outputs)
+        print("请检查 --gold 指定的题表、标注状态和 split 划分；字段说明见 data/gold_set/README.md。")
         return 0
 
     outputs = load_outputs(args.outputs)

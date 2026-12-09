@@ -88,14 +88,22 @@ def reading_card_docx(card: dict) -> bytes:
         body("No evidence selected.")
     for item in card.get("evidence", []):
         ev = item["entry"]
-        doc.add_heading(f"Evidence {item['index'] + 1}", 2)
+        doc.add_heading(f"Evidence {ev.get('evidence_id') or item['index'] + 1}", 2)
         body(ev.get("title") or "Untitled")
         labeled("Verbatim check", item.get("check"))
-        labeled("AI extracted finding", ev.get("result"))
+        labeled("Answer binding check", item.get("binding_check", "binding_unknown"))
+        for quote in ev.get("answer_quotes") or []:
+            labeled("Linked answer passage", quote)
+        if not ev.get("answer_quotes"):
+            body("No answer binding recorded.")
+        if ev.get("result"):
+            labeled("Legacy model summary (not an answer binding)", ev["result"])
+        labeled("Evidence role (model assigned)", ev.get("evidence_role"))
         labeled("Original evidence", ev.get("evidence_sentence"))
         _link(doc, ev.get("pmid"))
         for key in ("pmid", "year", "study_type", "species_or_population", "intervention",
-                    "dose", "dose_unit", "route", "duration", "endpoint", "result_direction", "limitations"):
+                    "dose", "dose_unit", "route", "duration", "endpoint", "result_direction",
+                    "evidence_id", "source_span", "limitations"):
             if ev.get(key) is not None and ev.get(key) != "":
                 labeled(key.replace("_", " ").capitalize(), ev[key])
     heading("My notes and questions", card.get("notes") or "No notes added.")

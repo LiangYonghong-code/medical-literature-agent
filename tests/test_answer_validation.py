@@ -1,4 +1,4 @@
-"""Offline fixtures exercise cross-field checks through the actual pipeline."""
+"""回答正文、引用与证据的一致性检查。"""
 
 import json
 
@@ -24,13 +24,15 @@ def run_answer(monkeypatch, answer, evidence, status="answered", raw=None):
     return pipe.answer("Offline fixture")
 
 
-def ev(pmid="11111111", sentence="Exact sentence."):
-    return {"pmid": pmid, "evidence_sentence": sentence}
+def ev(pmid="11111111", sentence="Exact sentence.", quote="Finding (PMID: 11111111).",
+       role="supports"):
+    return {"pmid": pmid, "evidence_sentence": sentence,
+            "answer_quotes": [quote], "evidence_role": role}
 
 
 def test_matching_citations_pass_without_rewriting_answer(monkeypatch):
     text = "A finding (PMID: 11111111)."
-    result = run_answer(monkeypatch, text, [ev()])
+    result = run_answer(monkeypatch, text, [ev(quote=text)])
     assert result["answer"] == text
     assert result["validation_status"] == "passed"
 
@@ -53,10 +55,11 @@ def test_removed_evidence_leaves_detectable_body_citation(monkeypatch, pmid):
     assert result["evidence_validation"]["flags"][0]["issue"] == "pmid_not_retrieved"
 
 
-def test_extra_background_evidence_is_warning_not_failure(monkeypatch):
+def test_new_unbound_background_evidence_fails_even_with_valid_source(monkeypatch):
     result = run_answer(monkeypatch, "Finding (PMID: 11111111).", [ev(), ev("22222222")])
     assert result["citation_consistency"]["evidence_not_cited"] == ["22222222"]
-    assert result["validation_status"] == "warning"
+    assert result["validation_status"] == "failed"
+    assert result["claim_bindings"]["flags"][0]["issue"] == "answer_quote_pmid_mismatch"
 
 
 @pytest.mark.parametrize("status", ["answered", "partially_answered"])
@@ -73,8 +76,10 @@ def test_plain_abstention_is_not_failure_or_false_pass(monkeypatch):
 
 
 def test_abstention_can_include_background_evidence(monkeypatch):
-    result = run_answer(monkeypatch, "Insufficient evidence.", [ev()], "insufficient_evidence")
-    assert result["validation_status"] == "warning"
+    answer = "Insufficient evidence. The source describes another outcome (PMID: 11111111)."
+    quote = "The source describes another outcome (PMID: 11111111)."
+    result = run_answer(monkeypatch, answer, [ev(quote=quote, role="background")], "insufficient_evidence")
+    assert result["validation_status"] == "passed"
     assert not result["citation_consistency"]["missing_body_citations"]
 
 

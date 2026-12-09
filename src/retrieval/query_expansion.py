@@ -41,11 +41,17 @@ def retrieval_queries(question: str, *, expand: bool = True, aliases: bool = Fal
     return list(dict.fromkeys(expand_query(query) for query in variants))
 
 
-_LIVER_TERMS = (
-    "liver injury", "hepatic injury", "hepatotox",
-    "hepatic necrosis", "liver damage", "liver failure",
-)
-_HOW_TERMS = ("mechanism", "how", "why", "pathogenesis", "cause")
+_LIVER_PATTERN = re.compile(
+    r"\b(?:liver\s+(?:injury|damage|failure)|hepatic\s+(?:injury|necrosis)|"
+    r"hepatotoxic(?:ity)?)\b", re.IGNORECASE)
+_MECHANISM_PATTERN = re.compile(r"\b(?:mechanisms?|pathogenesis)\b", re.IGNORECASE)
+_CAUSAL_QUESTION_PATTERN = re.compile(
+    r"\b(?:how|why)\s+(?:does|do|did|can|could|would|might|is|are|was|were)\b",
+    re.IGNORECASE)
+_CAUSAL_PATTERN = re.compile(
+    r"\b(?:caus(?:e[sd]?|ing)|induc(?:e[sd]?|ing)|lead(?:s|ing)?\s+to|"
+    r"result(?:s|ing)?\s+in)\b", re.IGNORECASE)
+_OVERDOSE_PATTERN = re.compile(r"\b(?:overdos(?:e|es|age)|poisoning)\b", re.IGNORECASE)
 
 _EXPANSION = (
     "acetaminophen overdosage poisoning hepatotoxicity liver necrosis "
@@ -55,11 +61,11 @@ _EXPANSION = (
 
 
 def expand_query(question: str) -> str:
-    """只有当问题是「对乙酰氨基酚 + 肝损伤 + 机制(how/why/mechanism)」时才追加同义词。"""
-    q = (question or "").lower()
-    has_drug = "paracetamol" in q or "acetaminophen" in q
-    has_liver = any(t in q for t in _LIVER_TERMS)
-    has_how = any(t in q for t in _HOW_TERMS)
-    if has_drug and has_liver and has_how:
-        return question + " " + _EXPANSION
+    """Expand explicit liver-injury mechanism questions without adding overdose context."""
+    q = question or ""
+    mechanism = _MECHANISM_PATTERN.search(q) or (
+        _CAUSAL_QUESTION_PATTERN.search(q) and _CAUSAL_PATTERN.search(q))
+    if _DRUG_PATTERN.search(q) and _LIVER_PATTERN.search(q) and mechanism:
+        terms = _EXPANSION if _OVERDOSE_PATTERN.search(q) else "hepatotoxicity hepatic injury"
+        return question + " " + terms
     return question

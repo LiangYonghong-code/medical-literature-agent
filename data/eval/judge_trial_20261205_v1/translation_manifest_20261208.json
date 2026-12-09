@@ -1,0 +1,19 @@
+{
+    "date":  "2026-12-08",
+    "task":  "Add Chinese translations while preserving original source_packet.md text",
+    "status":  "AI_translation_for_review",
+    "original_text_preserved":  true,
+    "frozen_packet_unchanged":  true,
+    "source_packet_before_sha256":  "e891a1e80e0f6b0ea5d39189bad645beb0519bc85e45529557176aac43cd650a",
+    "source_packet_after_sha256":  "cab4e0c2ef2099034893cac1b46bf043eee5b8186e3d27d7cc2a3baa9cd45636",
+    "packet_sha256":  "74414de9608f0ba90f07038c00b79b5a96e043908e2a8ebd8c6f063cc5538b15",
+    "translations_sha256":  "ab6f19e28f7583ab9fb4eba1588c4ffade8e1441328a41e1edf380c919094901",
+    "case_count":  8,
+    "evidence_count":  22,
+    "article_count":  27,
+    "articles_with_abstract":  26,
+    "translation_blocks":  185,
+    "validation":  "Removing marked translation blocks reproduces the exact pre-edit text; all JSON metadata blocks and English source passages remain unchanged.",
+    "evidence_numeric_passages_checked":  44,
+    "evidence_numeric_multisets_match":  true
+}

@@ -8,6 +8,7 @@ from src.evaluation.metrics import (
     species_match,
     split_list,
 )
+import pytest
 
 
 def test_retrieval_metrics_basic():
@@ -119,3 +120,97 @@ def test_species_match_soft_granularity():
     assert species_match("human and rodents", "human") is False  # 缺 rodents
     assert species_match("not_reported", "human") is False
     assert species_match("not_reported", "not_reported") is True
+
+
+@pytest.mark.parametrize("evidence", [[], [{"pmid": "1111", "study_type": "in_vitro"}]])
+def test_field_f1_is_zero_for_missed_or_wrong_predictions(evidence):
+    score = field_aligned_prf(["1111"], ["RCT"], evidence, "study_type", exact_match)
+    assert score["recall"] == 0.0
+    assert score["f1"] == 0.0
+    result = evaluate(
+        [{"qid": "Q1", "gold_pmids": "1111", "gold_study_type": "RCT"}],
+        {"Q1": {"retrieved_pmids": ["1111"], "evidence": evidence}}, ["1111"])
+    assert result["summary"]["fields"]["gold_study_type"]["f1"] == 0.0
+    assert result["summary"]["fields"]["gold_result_direction"]["f1"] is None
+
+
+def test_program_checks_count_failures_unknown_and_abstention_separately():
+    outputs = {
+        "pass": {
+            "evidence_validation": {"n_raw": 2, "n_kept": 2, "n_verbatim_ok": 2, "flags": []},
+            "claim_bindings": {"status": "passed"},
+        },
+        "fail": {
+            "evidence_validation": {"n_raw": 2, "n_kept": 1, "n_verbatim_ok": 0,
+                                    "flags": [{"issue": "pmid_not_retrieved"}]},
+            "claim_bindings": {"status": "failed"},
+        },
+        "old": {"validation_status": "passed"},
+        "abstain": {
+            "answer_status": "insufficient_evidence",
+            "evidence_validation": {"n_raw": 0, "n_kept": 0, "n_verbatim_ok": 0, "flags": []},
+            "claim_bindings": {"status": "not_applicable"},
+        },
+        "api": {
+            "processing_status": "api_error", "answer_status": None,
+            "evidence_validation": {"n_raw": 0, "n_kept": 0, "n_verbatim_ok": 0, "flags": []},
+        },
+    }
+    result = evaluate([{"qid": qid} for qid in outputs], outputs, [])
+    checks = result["summary"]["program_checks"]
+    for key in ("verbatim", "claim_bindings"):
+        report = checks[key]
+        assert report["n_outputs"] == 5
+        assert report["n_checked"] == 2
+        assert report["pass_rate"] == 0.5
+        assert report["n_not_applicable"] == 1
+        assert report["failed_qids"] == ["fail"]
+        assert report["not_checked_qids"] == ["old", "api"]
+    assert checks["verbatim"]["n_raw"] == 4
+    assert checks["verbatim"]["n_kept"] == 3
+    assert checks["verbatim"]["n_verbatim_ok"] == 2
+    assert checks["verbatim"]["evidence_pass_rate"] == 0.5
+    assert result["per_question"]["old"]["program_checks"]["claim_bindings"] == "not_checked"
+
+
+def test_unchecked_program_reports_have_no_pass_rate():
+    result = evaluate([{"qid": "old"}], {"old": {}}, [])
+    for report in result["summary"]["program_checks"].values():
+        assert report["n_checked"] == 0
+        assert report["pass_rate"] is None
+
+
+def test_generation_failures_preserve_retrieval_and_unknown_is_not_a_miss():
+    outputs = {
+        "api_after_retrieval": {"processing_status": "api_error", "retrieval_status": "success",
+                                "retrieved_pmids": ["1111"], "answer_status": None},
+        "known_empty": {"processing_status": "api_error", "retrieval_status": "success",
+                        "retrieved_pmids": [], "answer_status": None},
+        "old_api": {"processing_status": "api_error", "retrieved_pmids": [], "answer_status": None},
+        "retrieval_failure": {"processing_status": "retrieval_error", "retrieval_status": "failed",
+                              "retrieved_pmids": [], "answer_status": None},
+        "internal_failure": {"processing_status": "internal_error", "retrieval_status": "unknown",
+                             "retrieved_pmids": [], "answer_status": None},
+        "parse_failure": {"processing_status": "parse_failed", "parse_error": "bad json",
+                          "retrieved_pmids": ["1111"], "answer_status": None},
+    }
+    result = evaluate([{"qid": qid, "gold_pmids": "1111"} for qid in outputs], outputs, ["1111"])
+    summary = result["summary"]
+    assert summary["retrieval"]["n"] == 3
+    assert summary["retrieval"]["mean_recall"] == pytest.approx(2 / 3)
+    assert summary["retrieval"]["unknown_qids"] == ["old_api", "retrieval_failure", "internal_failure"]
+    assert summary["processing"]["n_failed"] == 6
+    assert summary["processing"]["failures_by_status"] == {
+        "api_error": ["api_after_retrieval", "known_empty", "old_api"],
+        "retrieval_error": ["retrieval_failure"], "internal_error": ["internal_failure"],
+        "parse_failed": ["parse_failure"],
+    }
+    assert summary["abstention"]["n"] == 0
+    assert result["per_question"]["retrieval_failure"]["retrieval"] is None
+
+
+def test_successful_empty_retrieval_remains_a_miss():
+    result = evaluate([{"qid": "Q", "gold_pmids": "1111"}],
+                      {"Q": {"retrieved_pmids": []}}, ["1111"])
+    assert result["summary"]["retrieval"]["n"] == 1
+    assert result["summary"]["retrieval"]["mean_recall"] == 0

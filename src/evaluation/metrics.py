@@ -1,11 +1,8 @@
-"""评测指标 v1：检索、引用、拒答、结构化字段。
-
-设计原则：纯函数、显式输入输出、不依赖 LLM，可单测、可复现。
-LLM-as-a-Judge 的 faithfulness 放到 v2，不在这里。
+"""检索、引用、拒答、结构化字段及程序校验指标，不判定语义支持。
 
 输入约定
 --------
-- gold row：`data/gold_set/questions_v0.csv` 的一行（status=verified）；
+- gold row：`data/gold_set/questions_v1.csv` 的一行（status=verified）；
 - output：系统对一道题的实际输出，字段见 `scripts/run_eval.py` 的契约说明。
 
 列表分隔符
@@ -26,6 +23,9 @@ FIELD_SOURCES = {
     "gold_species_population": "species_or_population",
     "gold_result_direction": "result_direction",
 }
+
+PROCESSING_FAILURES = {"parse_failed", "api_error", "retrieval_error", "internal_error"}
+CHECK_STATUSES = {"passed", "failed", "not_checked", "not_applicable"}
 
 
 def split_list(value: str, sep: str = ";") -> list[str]:
@@ -92,22 +92,7 @@ def set_prf(gold_values: set[str], pred_values: set[str]) -> dict:
     }
 
 
-def _evidence_values(evidence: list[dict], key: str) -> set[str]:
-    return {str(ev.get(key, "")) for ev in evidence if ev.get(key)}
-
-
-# ---------------------------------------------------------------------------
-# 按 PMID 对齐的字段评测（2026-11-18 口径修正）
-#
-# 背景：旧口径把"整题所有 evidence 的字段值"混成一个集合，与 gold 的
-# "最小支撑集（gold_pmids）"做集合比较。模型多引一篇正确但不在 gold 里的
-# 文献，就被算 precision 扣分。新口径只比 gold_pmid 对应的 evidence，
-# 多引的文献不参与字段比较。
-#
-# species_or_population 用软匹配（粒度差异不算错）；study_type / result_direction
-# 用精确匹配（枚举值）。result_direction 不豁免 not_reported：gold 标 not_reported
-# 而模型填了具体方向，仍如实计入（这是"过度断言"信号，不该被豁免掩盖）。
-# ---------------------------------------------------------------------------
+# 字段只与 gold PMID 对齐；额外文献不参与比较，not_reported 不豁免。
 
 # species 软匹配的停用词：去掉纯语法词与"未报告"相关词，保留 human/adults/
 # rodents/offspring 等核心词。
@@ -169,11 +154,66 @@ def field_aligned_prf(
 
     precision = tp / (tp + fp) if (tp + fp) else None
     recall = tp / (tp + fn) if (tp + fn) else None
-    f1 = (2 * precision * recall / (precision + recall)) if precision and recall else None
+    f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else None
     return {
         "tp": tp, "fp": fp, "fn": fn,
         "precision": precision, "recall": recall, "f1": f1,
         "exact": fn == 0 and fp == 0,
+    }
+
+
+def processing_failure(output: dict) -> str | None:
+    status = output.get("processing_status")
+    if status in PROCESSING_FAILURES:
+        return status
+    return "parse_failed" if output.get("parse_error") else None
+
+
+def retrieval_available(output: dict) -> bool:
+    """Old API failures saved [] even after retrieval; those results are unknown."""
+    status = output.get("retrieval_status")
+    if status is not None:
+        return status == "success" and isinstance(output.get("retrieved_pmids"), list)
+    if output.get("processing_status") == "retrieval_error":
+        return False
+    retrieved = output.get("retrieved_pmids")
+    if not isinstance(retrieved, list):
+        return False
+    if output.get("processing_status") in {"api_error", "internal_error"}:
+        return bool(retrieved)
+    return True
+
+
+def program_check_results(output: dict) -> dict:
+    """Summarize saved checks only; missing historical reports remain unknown."""
+    result = {"verbatim": "not_checked", "claim_bindings": "not_checked"}
+    if processing_failure(output):
+        return result
+    report = output.get("evidence_validation")
+    keys = ("n_raw", "n_kept", "n_verbatim_ok")
+    if (isinstance(report, dict) and isinstance(report.get("flags"), list)
+            and all(type(report.get(key)) is int for key in keys)
+            and 0 <= report["n_verbatim_ok"] <= report["n_kept"] <= report["n_raw"]):
+        result["evidence_counts"] = {key: report[key] for key in keys}
+        if report["flags"] or report["n_verbatim_ok"] < report["n_raw"]:
+            result["verbatim"] = "failed"
+        else:
+            result["verbatim"] = "passed" if report["n_raw"] else "not_applicable"
+    bindings = output.get("claim_bindings")
+    if isinstance(bindings, dict) and bindings.get("status") in CHECK_STATUSES:
+        result["claim_bindings"] = bindings["status"]
+    return result
+
+
+def _check_summary(items: dict[str, dict], key: str) -> dict:
+    groups = {status: [qid for qid, checks in items.items() if checks[key] == status]
+              for status in sorted(CHECK_STATUSES)}
+    checked = len(groups["passed"]) + len(groups["failed"])
+    return {
+        "n_outputs": len(items), "n_checked": checked,
+        **{f"n_{status}": len(qids) for status, qids in groups.items()},
+        "pass_rate": len(groups["passed"]) / checked if checked else None,
+        "failed_qids": groups["failed"], "not_checked_qids": groups["not_checked"],
     }
 
 
@@ -184,11 +224,14 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
     missing: list[str] = []
 
     retrieval_items: list[dict] = []
+    retrieval_unknown: list[str] = []
     citation_totals = {"n_cited": 0, "valid": 0, "not_retrieved": 0, "fabricated": 0}
     abstention_counts = {"tp": 0, "fp": 0, "tn": 0, "fn": 0}
     field_prf: dict[str, list[dict]] = {col: [] for col in FIELD_SOURCES}
     answer_status_counts: dict[str, int] = {}
     processing_failures: list[str] = []
+    failures_by_status: dict[str, list[str]] = {}
+    program_checks: dict[str, dict] = {}
 
     for row in gold_rows:
         qid = row["qid"]
@@ -197,14 +240,20 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
             missing.append(qid)
             continue
 
-        retrieved = output.get("retrieved_pmids", [])
+        retrieved = output.get("retrieved_pmids") or []
         item: dict = {"qid": qid}
+        failure = processing_failure(output)
+        item["processing_status"] = failure or output.get("processing_status", "success")
 
         # 1) 检索
         if row.get("should_abstain") != "1" and split_list(row.get("gold_pmids", "")):
-            rm = retrieval_metrics(split_list(row["gold_pmids"]), retrieved)
-            item["retrieval"] = rm
-            retrieval_items.append(rm)
+            if retrieval_available(output):
+                rm = retrieval_metrics(split_list(row["gold_pmids"]), retrieved)
+                item["retrieval"] = rm
+                retrieval_items.append(rm)
+            else:
+                item["retrieval"] = None
+                retrieval_unknown.append(qid)
 
         # 2) 引用
         cm = check_citations(output.get("answer", ""), retrieved, corpus)
@@ -215,12 +264,11 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
         citation_totals["fabricated"] += len(cm["fabricated"])
 
         # 3) 拒答
-        failed = (bool(output.get("parse_error"))
-                  or output.get("processing_status") in {"parse_failed", "api_error"})
-        status = "processing_failed" if failed else output.get("answer_status", "answered")
+        status = "processing_failed" if failure else output.get("answer_status", "answered")
         answer_status_counts[status] = answer_status_counts.get(status, 0) + 1
-        if failed:
+        if failure:
             processing_failures.append(qid)
+            failures_by_status.setdefault(failure, []).append(qid)
             item["abstention"] = {"correct": None, "category": "not_evaluated"}
         else:
             ar = abstention_result(row.get("should_abstain", "0"), status)
@@ -241,6 +289,8 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
                         field_aligned_prf(gold_pmids, gold_values, evidence, key, matcher)
                     )
 
+        program_checks[qid] = program_check_results(output)
+        item["program_checks"] = program_checks[qid]
         per_question[qid] = item
 
     n_eval = len(per_question)
@@ -262,7 +312,7 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
         fn = sum(s["fn"] for s in scores)
         precision = tp / (tp + fp) if (tp + fp) else None
         recall = tp / (tp + fn) if (tp + fn) else None
-        f1 = (2 * precision * recall / (precision + recall)) if precision and recall else None
+        f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else None
         field_summary[col] = {
             "n": len(scores),
             "exact_match_rate": _mean([1.0 if s["exact"] else 0.0 for s in scores]),
@@ -271,6 +321,16 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
             "f1": f1,
         }
 
+    check_summaries = {key: _check_summary(program_checks, key)
+                       for key in ("verbatim", "claim_bindings")}
+    evidence_counts = {key: sum(item.get("evidence_counts", {}).get(key, 0)
+                               for item in program_checks.values())
+                       for key in ("n_raw", "n_kept", "n_verbatim_ok")}
+    check_summaries["verbatim"].update(
+        **evidence_counts,
+        evidence_pass_rate=(evidence_counts["n_verbatim_ok"] / evidence_counts["n_raw"]
+                            if evidence_counts["n_raw"] else None),
+    )
     summary = {
         "n_gold": len(gold_rows),
         "n_evaluated": n_eval,
@@ -279,10 +339,13 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
             "n_outputs": n_eval,
             "n_failed": len(processing_failures),
             "failed_qids": processing_failures,
+            "failures_by_status": failures_by_status,
             "success_rate": (n_eval - len(processing_failures)) / n_eval if n_eval else None,
         },
         "retrieval": {
             "n": len(retrieval_items),
+            "n_unknown": len(retrieval_unknown),
+            "unknown_qids": retrieval_unknown,
             "hit_rate": _mean([1.0 if r["hit"] else 0.0 for r in retrieval_items]),
             "mean_recall": _mean([r["recall"] for r in retrieval_items]),
             "mrr": _mean([r["mrr"] for r in retrieval_items]),
@@ -299,5 +362,6 @@ def evaluate(gold_rows: list[dict], outputs: dict[str, dict], corpus_pmids: list
         },
         "answer_status": answer_status_counts,
         "fields": field_summary,
+        "program_checks": check_summaries,
     }
     return {"summary": summary, "per_question": per_question}

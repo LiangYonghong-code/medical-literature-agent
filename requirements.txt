@@ -1,5 +1,5 @@
-# Versions observed in the working WSL / Python 3.14.4 environment.
-# For CPU-only Linux, install torch from its CPU index first (see README).
+# Tested with WSL Ubuntu, Python 3.14.4 and CPU PyTorch.
+# Install CPU PyTorch first; see README.md.
 torch==2.15.0
 sentence-transformers==6.3.0
 transformers==5.22.2

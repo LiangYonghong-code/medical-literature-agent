@@ -1,4 +1,4 @@
-"""Exact DOI provenance and failure handling, independent of the public network."""
+"""DOI 导入的匹配、去重和异常处理。"""
 import io
 import urllib.parse
 
@@ -64,7 +64,7 @@ def test_doi_and_pmid_same_article_not_duplicated_and_wrong_matches_excluded(mon
     assert len(requests) == 2
     params = urllib.parse.parse_qs(requests[0].data.decode())
     assert params['term'] == ['"10.1234/abc"[aid]']
-    assert requests[0].full_url == pubmed.ESEARCH_URL  # Never fetch doi.org.
+    assert requests[0].full_url == pubmed.ESEARCH_URL  # DOI 通过 PubMed 查询，不访问 doi.org。
 
 
 def test_partial_resolution_and_no_abstract_have_distinct_reports(monkeypatch):

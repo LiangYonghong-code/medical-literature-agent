@@ -1,15 +1,11 @@
-"""校验 gold set CSV 的结构与基本一致性。
+"""校验题库字段、PMID 和证据原句。
 
 用法（项目根目录下）：
     ~/venv/bin/python scripts/check_gold_set.py
 
-检查项：
-- qid 唯一；
-- candidate_pmids / gold_pmids 里的 PMID 都存在于本地语料；
-- 标为 should_abstain=1 的行不应填 gold_pmids；
-- status=verified 的行，reference_answer / gold_pmids / evidence_sentences 不能为空；
-- 只要行内有标注内容（draft 也算），就检查分隔符、数量、枚举值；
-- verified 行的 annotator 不能仍是 AI（必须本人签字）。
+检查题号唯一性、PMID 是否在库、字段格式及证据逐字匹配。
+draft 行也检查已有标注；verified 行要求必填字段和人工署名。
+应拒答的题目不填 gold_pmids。
 """
 
 import csv
@@ -19,7 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GOLD_CSV = ROOT / "data/gold_set/questions_v0.csv"
+GOLD_CSV = ROOT / "data/gold_set/questions_v1.csv"
 RAW_JSON = ROOT / "data/raw/pubmed_articles.json"
 
 REQUIRED_WHEN_VERIFIED = [
@@ -40,7 +36,6 @@ ALLOWED_STATUS = {"todo", "draft", "verified"}
 
 
 def split_list(value: str) -> list[str]:
-    """结构化字段/PMID 多值：分号分隔。"""
     return [x.strip() for x in value.split(";") if x.strip()]
 
 
@@ -89,18 +84,17 @@ def main() -> int:
             for field in required:
                 if not r[field].strip():
                     issues.append(f"{q}: status=verified 但 {field} 为空")
-            # 人工签字：verified 行不能由 AI 初稿直接升格
+            # verified 要求人工确认。
             if "ai" in r["annotator"].lower():
                 issues.append(f"{q}: status=verified 但 annotator={r['annotator']!r}，"
                               "需由本人核对后改成自己的名字")
 
-        # 只要这一行有标注内容，就检查格式（draft 也要查）
+        # draft 中已有的标注也检查格式。
         has_content = any(r[f].strip() for f in (
             "reference_answer", "gold_pmids", "evidence_sentences",
             "gold_study_type", "gold_species_population", "gold_result_direction",
         ))
         if has_content:
-            # 中文分号是最高频的隐形错误：程序只认英文 ;
             for field in ["gold_pmids", "gold_study_type",
                           "gold_species_population", "gold_result_direction"]:
                 if "；" in r[field]:
@@ -111,7 +105,6 @@ def main() -> int:
             if n_gold and n_sent and n_gold != n_sent:
                 issues.append(f"{q}: gold_pmids({n_gold}) 与 evidence_sentences({n_sent}) 数量不一致")
 
-            # gold PMID 必须真的在语料里，且是裸数字
             for p in split_list(r["gold_pmids"]):
                 if not p.isdigit():
                     issues.append(f"{q}: gold_pmid {p!r} 不是裸数字")

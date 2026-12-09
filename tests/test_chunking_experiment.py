@@ -1,4 +1,4 @@
-"""Splitter integrity with a small offset-aware tokenizer; real BGE checks run offline."""
+"""分块长度、原文覆盖和句子边界。"""
 import re
 import pytest
 from src.retrieval.chunking_experiment import chunk_article

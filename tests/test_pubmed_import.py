@@ -1,4 +1,4 @@
-"""PubMed ingestion edge cases with local XML and no network."""
+"""PubMed 导入的输入校验、XML 解析和请求异常。"""
 import io
 import urllib.error
 import urllib.parse

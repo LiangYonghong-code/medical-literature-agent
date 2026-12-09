@@ -19,6 +19,16 @@ def extract_citations(answer: str) -> list[str]:
     ))
 
 
+def citation_occurrences(answer: str) -> list[dict]:
+    """Keep repeated citations and offsets so each occurrence can be bound separately."""
+    return [
+        {"pmid": number.group(), "start": group.start(1) + number.start(),
+         "end": group.start(1) + number.end()}
+        for group in _PMID_PATTERN.finditer(answer)
+        for number in re.finditer(r"\d+", group.group(1))
+    ]
+
+
 def check_citations(
     answer: str,
     retrieved_pmids: list[str],

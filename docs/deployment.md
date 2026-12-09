@@ -1,79 +1,85 @@
-# 公网部署 / Public deployment
+# 部署与维护
 
-当前方案：Streamlit Community Cloud。此文件是部署配置与操作说明，**不是已上线证明**；正式网址和云端验收结果需在部署成功后记录。
+更新：2026-12-09。
 
-## 部署参数
+正式地址：[Literature Evidence Reading Assistant](https://literature-evidence-assistant.streamlit.app/)。
 
-| 项目 | 值 |
+[部署记录](../competition/AI协作日志.md)记载，作者于 2026 年 12 月 5—6 日在 Streamlit Community Cloud 完成部署，并确认网站正常。本次整理核对的是仓库配置，未重新检查线上状态，也未确认线上已包含当前本地全部改动。
+
+## 部署配置
+
+| 项目 | 设置 |
 | --- | --- |
-| 平台 | https://share.streamlit.io/ |
-| GitHub 仓库 | `LiangYonghong-code/medical-literature-agent` |
-| 分支 | `main`（须包含本次部署文件及 V1.4 源码） |
-| Main file path | `deploy/streamlit_app.py` |
-| Python version | `3.14`，不要沿用平台默认的其他版本 |
-| 访问权限 | Public，评委无须登录 |
+| 仓库 | `LiangYonghong-code/medical-literature-agent` |
+| 分支 | `main`，部署前确认所需改动已提交并推送 |
+| 入口 | `deploy/streamlit_app.py` |
+| Python | `3.14`，与仓库现有部署配置和验收记录一致 |
+| 依赖 | [deploy/requirements.txt](../deploy/requirements.txt) |
+| 访问方式 | 公开访问，无需演示账号 |
+| 生成服务密钥 | 平台 Secrets 中的 `DEEPSEEK_API_KEY` |
 
-在 Advanced settings → Secrets 中填写以下 TOML，用自己的有效密钥替换占位内容：
+Secrets 使用以下 TOML 格式，将占位内容替换为自己的密钥：
 
 ```toml
 DEEPSEEK_API_KEY = "replace-with-your-real-key"
 ```
 
-真实密钥只保存在平台 Secrets；不要写入本文件、README、Git 仓库或聊天记录。项目原有 `.env` 不上传。
+不上传本地 `.env` 或 `.streamlit/secrets.toml`。程序优先使用已有的 `DEEPSEEK_API_KEY` 环境变量，否则从平台 Secrets 读取；访客不需要填写密钥。
 
-## 操作步骤
+## 云端启动过程
 
-1. 使用自己的 GitHub 账号登录 Streamlit Community Cloud，并完成平台要求的 GitHub 授权。
-2. Create app → 使用已有 GitHub 仓库，填写上表参数。
-3. 在 Advanced settings 中选择 Python 3.14 并填写 Secrets。
-4. 选择可用的 App URL 子域名，然后 Deploy。等待依赖安装和模型准备完成。
-5. 确认分享权限为 Public，再使用无登录窗口和另一网络访问正式 `https://…streamlit.app/` 地址。
-6. 完成下方云端验收，成功后把正式地址添加到 README 和比赛提交表。
+[云端入口](../deploy/streamlit_app.py)先配置 API 密钥，再准备本地检索模型，最后加载现有 Streamlit 页面。部署运行在云端，不依赖作者电脑开机。
 
-## 如何运行
+- CPU 依赖单独列在 `deploy/requirements.txt`，包括 `torch==2.15.0+cpu` 和 Word 导出需要的 `python-docx==1.2.0`。
+- [模型准备代码](../src/cloud_bootstrap.py)下载 `BAAI/bge-small-en-v1.5` 的固定修订 `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`，并检查必需文件是否齐全。
+- 模型目录通过 `LITERATURE_MODEL_PATH` 传给服务层；代码显式传入的模型路径优先。
+- 公共模型缓存可以复用。个人库、索引、回答和草稿仍只保存在各自会话中。
 
-评委浏览器 → Streamlit 云端应用 → 本地 BGE/FAISS/BM25 检索 → DeepSeek 生成回答。
-PMID/DOI 导入由云端应用请求 NCBI。运行不依赖作者电脑开机，也不暴露作者电脑端口。
+密钥缺失或模型准备失败时，入口会显示配置或模型错误，不继续加载问答页面。
 
-- `deploy/requirements.txt` 使用与本地验收相同的主要版本，并明确安装 CPU 版 PyTorch。
-- 云端入口首次准备 `BAAI/bge-small-en-v1.5`，固定到已验收模型修订 `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`；不下载 ONNX、GPU 或其他重复权重。
-- 完整模型目录通过 `LITERATURE_MODEL_PATH` 交给原服务层。显式传入的模型参数仍优先；原本地入口继续保留默认行为。
-- Secrets 只进入服务进程环境。访客不需要输入 API key。
-- 个人文献库、答案和笔记仍只存于浏览器对应的服务器会话。服务重启或会话结束可能丢失，需下载阅读卡保存。
+## 新建或重建部署
 
-## 云端验收清单
+1. 确认目标分支包含当前代码、默认语料及部署依赖；检查密钥文件未纳入提交。
+2. 在 Streamlit Community Cloud 新建应用，选择仓库、分支和入口，设置 Python 3.14。
+3. 配置 Secrets，启动部署，查看依赖安装和模型准备日志。
+4. 设置公开访问，用未登录的浏览器窗口打开正式网址。
+5. 按下表检查实际功能，并记录日期、部署提交和结果。
 
-- 无登录窗口可打开作品，首页无异常。
-- 默认库完成一次真实问答，检查引用来源与证据句。
-- DOI/PMID 导入、切换文献库正常。
-- Word 和 Markdown 均能下载，内容包含最新笔记。
-- 第二个独立会话看不到第一个会话的个人库与笔记。
-- 另一设备或网络能访问正式网址。
+平台界面的选项名称可能变化，以上参数以仓库配置为准。本轮没有重新核对平台套餐、资源额度或界面。
 
-本地单元测试、HTTP 200 和平台构建成功不能替代上述完整云端验收。
+## 功能验收
 
-## 费用与维护
+| 检查 | 预期行为 |
+| --- | --- |
+| 公开访问 | 未登录窗口和另一设备或网络均能打开页面 |
+| 默认库问答 | 完成一次真实生成；能展开原句、摘要和引用检查 |
+| PMID/DOI 导入 | 导入可用摘要、去重，并明确提示未匹配或无摘要记录 |
+| 切库和问题历史 | 恢复对应库的回答与草稿，不混入其他库的内容 |
+| Word / Markdown 下载 | 文件包含当前标题、最新笔记、原回答、所选证据和检查结果 |
+| 会话隔离 | 两个独立浏览器会话不能看到彼此的个人库和笔记 |
 
-Streamlit Community Cloud 当前提供免费托管；DeepSeek API 仍按实际使用收费，NCBI 导入不调用 DeepSeek。公开访客产生的生成请求使用作者的 API 账户。
+测试中发现校验失败时，应核对具体原句和报告，不把能生成回答等同于证据支持充分。构建成功或首页 HTTP 200 也不能代替上述操作检查。
 
-免费实例有资源限制，也可能闲置休眠，首次唤醒需等待；不承诺全天候立即响应。评审前检查链接并预热一次。多人并发时，应观察内存和生成请求用量，必要时迁移到资源更充足的托管服务。
+## 维护
 
-部署后，向已绑定分支推送代码会触发更新；依赖变化会重新构建。修改密钥使用平台的 App settings → Secrets。重启、更新会清空服务器内存中的会话数据。
+公开用户的生成请求使用部署者的 DeepSeek API 账户。导入文献只请求 NCBI，不调用生成模型；费用和用量应分别查看相应服务账户。
 
-## English summary
+更新代码后，在平台确认目标提交已构建并加载。修改密钥使用平台 Secrets。服务重启、重建或会话结束可能清空个人库和草稿，重要内容需先下载。
 
-Deploy `deploy/streamlit_app.py` from the GitHub repository on Streamlit Community Cloud with Python 3.14. Store `DEEPSEEK_API_KEY` in the platform's Secrets settings, select public access, and verify the resulting URL without signing in. The cloud entry installs CPU dependencies and prepares a pinned BGE model before rendering the existing application. The author's computer can be switched off after deployment. Hosting is currently free; DeepSeek usage is charged to the author's API account. Free hosting may sleep and is resource-limited. Personal libraries and notes remain session-only.
+当前 NCBI 请求节流在单个进程内协调；扩展到多个进程或实例时，需要另外协调共享出口的请求频率。并发使用时也应关注内存、生成请求量和首个请求的模型加载时间。
 
-## 本地部署预检（2026-12-05）
+常见问题：
 
-- 230 项离线测试通过，包括云端入口、密钥来源优先级、不完整模型文件拒绝和模型目录传递。
-- `pip check` 无依赖冲突；验收环境补装项目声明的 `python-docx==1.2.0`。
-- 真实模型准备与默认库检索通过：使用上述固定模型修订，50 篇文献、58 个片段，机制示例返回 5 篇文献。
-- 这些结果为本地预检，不是云端构建或公网问答验收；本轮预检未调用付费生成 API。
+| 现象 | 检查位置 |
+| --- | --- |
+| 提示等待 API 配置 | Secrets 的键名和内容；已有环境变量是否覆盖了新值 |
+| 模型准备失败 | 云端日志、下载连通性及模型缓存文件完整性 |
+| 页面空白或只返回 HTTP 200 | 应用运行日志，以及浏览器是否实际完成页面和控件加载 |
+| 界面仍是旧版 | 平台绑定分支、部署提交和进程是否已更新 |
+| 重启后个人库消失 | 会话内容未持久化，属于当前存储方式 |
 
-## 官方资料
+## 已有验证记录
 
-- [部署步骤与 Python 选择](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
-- [依赖文件识别顺序](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
-- [Secrets 配置](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
-- [资源限制与运行维护](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
+2026-12-05 的本地部署预检记录包含 230 项离线测试通过、依赖检查通过，以及固定模型修订下的默认库检索通过。随后完成了上述公网部署并由作者确认网站正常。两类记录对应当时版本，不能代替后续改动后的复验。
+
+当前离线检查方法见[测试说明](../tests/README.md)，云端配置的测试在 [test_cloud_bootstrap.py](../tests/test_cloud_bootstrap.py)。本地环境安装与启动见[项目 README](../README.md)。

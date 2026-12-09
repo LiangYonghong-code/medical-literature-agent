@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 import hashlib
 import json
+import logging
+import os
 import sys
 from pathlib import Path
 
@@ -24,15 +26,20 @@ import streamlit as st
 
 from src.service import (answer_question, create_pipeline, DEFAULT_CHUNKING_STRATEGY,
                          DEFAULT_CHUNK_LIMIT, DEFAULT_CHUNK_OVERLAP,
-                         DEFAULT_RETRIEVAL_MODE, DEFAULT_K)
+                         DEFAULT_RETRIEVAL_MODE, DEFAULT_K, DEFAULT_MODEL)
+from src.pipeline import RetrievalError
+from src.retrieval.embeddings import load_embedding_model
 from src.evaluation.answer_validation import validation_status
+from src.ui.reading_card import binding_check
 from src.ui.i18n import t
 from src.ui.competition import render_competition_credit
 from src.library import (DEFAULT_LIBRARY_ID, MAX_PERSONAL_LIBRARIES, default_library,
                          personal_library, library_manifest)
 from src.pubmed import import_identifiers, PubMedImportError
 from src.ui.reading_card import (evidence_check, make_reading_card,
-                                 reading_card_markdown, reading_card_download_html, source_warnings)
+                                 reading_card_download_html, source_warnings)
+
+logger = logging.getLogger(__name__)
 
 # 示例问题取自 gold set（dev 子集），含一道应拒答题 Q18，便于演示拒答行为。
 EXAMPLES = [
@@ -80,7 +87,7 @@ def _activate_library(library_id: str) -> None:
         return
     _capture_reading_draft()
     for key in ("result", "reading_result_id", "reading_active_result", "request_error",
-                "personal_pipeline"):
+                "request_failure"):
         st.session_state.pop(key, None)
     st.session_state["library_id"] = library_id
     st.session_state["library_select"] = library_id
@@ -154,12 +161,26 @@ def _pipeline_for_library(mode: str, k: int):
     if library["source"] == "default":
         return get_pipeline(mode, k, DEFAULT_CHUNKING_STRATEGY,
                             DEFAULT_CHUNK_LIMIT, DEFAULT_CHUNK_OVERLAP)
-    identity = (library["id"], library["version"], mode, k)
-    cached = st.session_state.get("personal_pipeline")
-    if not cached or cached["identity"] != identity:
-        pipeline = create_pipeline(retrieval_mode=mode, k=k, articles=library["articles"])
-        st.session_state["personal_pipeline"] = {"identity": identity, "pipeline": pipeline}
-    return st.session_state["personal_pipeline"]["pipeline"]
+    model_name = os.environ.get("LITERATURE_MODEL_PATH") or DEFAULT_MODEL
+    identity = (library["id"], library["version"], mode, k, model_name,
+                DEFAULT_CHUNKING_STRATEGY, DEFAULT_CHUNK_LIMIT, DEFAULT_CHUNK_OVERLAP)
+    pipelines = st.session_state.setdefault("personal_pipelines", {})
+    pipeline = pipelines.pop(identity, None)
+    if pipeline is None:
+        pipeline = create_pipeline(
+            retrieval_mode=mode, k=k, articles=library["articles"],
+            embedding_model=get_embedding_model(model_name) if mode != "bm25" else None,
+        )
+    pipelines[identity] = pipeline
+    while len(pipelines) > MAX_PERSONAL_LIBRARIES:
+        del pipelines[next(iter(pipelines))]
+    return pipeline
+
+
+@st.cache_resource(show_spinner=False)
+def get_embedding_model(model_name: str):
+    """Only model weights are shared; personal articles and indexes stay in the session."""
+    return load_embedding_model(model_name, local_files_only=True)
 
 
 @st.cache_resource(show_spinner=False)
@@ -170,7 +191,10 @@ def get_pipeline(retrieval_mode: str, k: int,
     """Cache only the public demo pipeline. Personal pipelines remain in session_state."""
     return create_pipeline(retrieval_mode=retrieval_mode, k=k,
                            chunking_strategy=chunking_strategy,
-                           chunk_limit=chunk_limit, chunk_overlap=chunk_overlap)
+                           chunk_limit=chunk_limit, chunk_overlap=chunk_overlap,
+                           embedding_model=(get_embedding_model(
+                               os.environ.get("LITERATURE_MODEL_PATH") or DEFAULT_MODEL)
+                               if retrieval_mode != "bm25" else None))
 
 
 def _linkify_pmids(text: str) -> str:
@@ -245,7 +269,7 @@ def _render_evidence(result: dict, lang: str) -> None:
     for index, ev in enumerate(evidence):
         title = ev.get("title") or f"PMID {ev.get('pmid')}"
         with st.container(border=True):
-            st.markdown(f"**{index + 1}. {title}**")
+            st.markdown(f"**{ev.get('evidence_id') or index + 1}. {title}**")
             meta = " · ".join(
                 str(x) for x in (
                     ev.get("year"), ev.get("study_type"),
@@ -256,8 +280,21 @@ def _render_evidence(result: dict, lang: str) -> None:
             )
             if meta:
                 st.caption(meta)
-            st.caption(t(lang, "finding_label"))
-            st.write(ev.get("result") or "—")
+            st.caption(t(lang, "linked_answer"))
+            for quote in ev.get("answer_quotes") or []:
+                st.code(quote, language="text", wrap_lines=True)
+            binding = binding_check(result, index)
+            (st.caption if binding == "binding_ok" else st.warning)(t(lang, binding))
+            for row in (result.get("claim_bindings") or {}).get("rows", []):
+                if row.get("evidence_index") == index and row.get("pmid") == ev.get("pmid"):
+                    for issue in row.get("issues") or []:
+                        st.warning(t(lang, "binding_issue_" + issue))
+            role = ev.get("evidence_role")
+            st.caption(t(lang, "evidence_role", role=t(lang, "role_" + role)
+                         if role in {"supports", "contradicts", "background"} else "—"))
+            if ev.get("result"):
+                st.caption(t(lang, "legacy_result"))
+                st.write(ev["result"])
             st.caption(t(lang, "evidence_sentence"))
             st.code(ev.get("evidence_sentence") or "—", language="text", wrap_lines=True)
             check_key = evidence_check(result, index)
@@ -338,6 +375,7 @@ def _restore_reading_draft() -> None:
     st.session_state["result"] = draft["result"]
     st.session_state["question_text"] = draft["result"].get("question", "")
     st.session_state.pop("request_error", None)
+    st.session_state.pop("request_failure", None)
     st.session_state["draft_select"] = None
 
 
@@ -380,32 +418,6 @@ def _render_reading_editor(result: dict, lang: str) -> None:
                 unsafe_allow_javascript=True)
 
 
-def _render_saved_cards(lang: str) -> None:
-    cards = [card for card in st.session_state.get("reading_cards", [])
-             if (card.get("library") or {}).get("id", DEFAULT_LIBRARY_ID)
-             == st.session_state.get("library_id", DEFAULT_LIBRARY_ID)]
-    if not cards:
-        return
-    st.subheader(t(lang, "reading_library"))
-    st.caption(t(lang, "reading_storage"))
-    for card in cards:
-        with st.expander(f"{card['title']} · {card['saved_at']}"):
-            st.caption(t(lang, "reading_snapshot"))
-            st.caption(t(lang, "reading_selected", n=len(card["evidence"])))
-            st.write(card["question"])
-            st.text(card["notes"] or t(lang, "reading_no_notes"))
-            st.caption(t(lang, f"validation_{card['validation_status']}"))
-            for pmid, marker in card.get("source_warnings", {}).items():
-                st.warning(f"PMID {pmid}: {t(lang, 'source_truncated', marker=marker)}")
-            st.download_button(t(lang, "reading_download"),
-                               data=reading_card_markdown(card).encode("utf-8"),
-                               file_name=f"reading-card-{card['id'][:8]}.md",
-                               mime="text/markdown; charset=utf-8",
-                               key=f"download_{card['id']}")
-            if st.button("Download Word (.docx)", key=f"download_word_{card['id']}"):
-                st.html(reading_card_download_html(card, "docx"), unsafe_allow_javascript=True)
-
-
 def _render_validation(result: dict, lang: str) -> None:
     status = validation_status(result)
     renderer = {"failed": st.error, "warning": st.warning, "passed": st.success,
@@ -422,6 +434,12 @@ def _render_validation(result: dict, lang: str) -> None:
     if consistency.get("evidence_not_cited"):
         st.warning(t(lang, "evidence_not_cited",
                      pmids=", ".join(consistency["evidence_not_cited"])))
+    bindings = result.get("claim_bindings") or {}
+    if bindings.get("status") == "failed":
+        st.error(t(lang, "binding_failed"))
+    if bindings.get("unbound_citations"):
+        st.error(t(lang, "unbound_citations", pmids=", ".join(dict.fromkeys(
+            row["pmid"] for row in bindings["unbound_citations"]))))
     st.caption(t(lang, "validation_scope"))
 
 
@@ -469,6 +487,9 @@ def _render_limitations(result: dict, lang: str) -> None:
 
 
 def render_result(result: dict, lang: str) -> None:
+    if result.get("processing_status") in {"api_error", "retrieval_error", "internal_error"}:
+        _render_request_failure(result, lang)
+        return
     _prepare_reading_draft(result)
     if result.get("question"):
         st.subheader(t(lang, "current_question"))
@@ -486,12 +507,26 @@ def render_result(result: dict, lang: str) -> None:
         _render_evidence(result, lang)
     with st.expander(t(lang, "reading_editor"), expanded=False):
         _render_reading_editor(result, lang)
-    _render_saved_cards(lang)
     with st.expander(t(lang, "technical_details")):
         _render_metrics(result, lang)
         _render_checks(result, lang)
     with st.expander(t(lang, "section_limitations"), expanded=False):
         _render_limitations(result, lang)
+
+
+def _render_request_failure(result: dict, lang: str) -> None:
+    error_type = result.get("error_type") or result.get("processing_status")
+    if error_type not in {"api_timeout", "api_rate_limit", "api_unavailable", "api_auth",
+                          "api_configuration", "api_error", "retrieval_error", "internal_error"}:
+        error_type = "internal_error"
+    st.error(t(lang, error_type))
+    articles = result.get("retrieved_articles") or []
+    if articles:
+        with st.expander(t(lang, "retrieved_before_failure")):
+            st.caption(t(lang, "retrieved_without_answer"))
+            for article in articles:
+                st.write(article.get("title") or f"PMID {article.get('pmid', '')}")
+                st.write(article.get("abstract") or t(lang, "source_unavailable"))
 
 
 def _render_question_input(lang: str) -> bool:
@@ -529,7 +564,8 @@ def main(*, show_competition_credit: bool = True) -> None:
         st.session_state["pmid_input"] = ""
         st.session_state["library_name"] = ""
     mode, k = DEFAULT_RETRIEVAL_MODE, DEFAULT_K
-    if "result" in st.session_state:
+    if ("result" in st.session_state and st.session_state["result"].get("processing_status")
+            not in {"api_error", "retrieval_error", "internal_error"}):
         if "library" not in st.session_state["result"]:
             st.session_state["result"] = {**st.session_state["result"],
                                           "library": library_manifest(_active_library())}
@@ -557,14 +593,11 @@ def main(*, show_competition_credit: bool = True) -> None:
             _submit_question(question, mode, k, lang)
 
     if st.session_state.get("request_error"):
-        key, error = st.session_state["request_error"]
-        st.error(t(lang, key, err=error))
-        if key == "pipeline_error":
-            st.info(t(lang, "api_key_hint"))
+        st.error(t(lang, st.session_state["request_error"]))
+    if st.session_state.get("request_failure"):
+        _render_request_failure(st.session_state["request_failure"], lang)
     if "result" in st.session_state:
         render_result(st.session_state["result"], lang)
-    elif st.session_state.get("reading_cards"):
-        _render_saved_cards(lang)
 
     if show_competition_credit:
         render_competition_credit()
@@ -574,21 +607,31 @@ def _submit_question(question: str, mode: str, k: int, lang: str) -> None:
     library_snapshot = library_manifest(_active_library())
     _capture_reading_draft()
     # A failed new request must not leave the previous answer on screen.
-    for key in ("result", "result_config", "reading_result_id", "reading_active_result", "request_error"):
+    for key in ("result", "result_config", "reading_result_id", "reading_active_result",
+                "request_error", "request_failure"):
         st.session_state.pop(key, None)
     try:
         with st.spinner(t(lang, "spinner_prepare"), show_time=True):
             pipeline = _pipeline_for_library(mode, k)
-    except Exception as exc:  # API key 缺失、模型/索引加载失败等
-        st.session_state["request_error"] = ("pipeline_error", str(exc))
+    except Exception as exc:
+        logger.error("Pipeline initialization failed (%s)", type(exc).__name__)
+        st.session_state["request_error"] = "pipeline_error"
     else:
         try:
             with st.spinner(t(lang, "spinner"), show_time=True):
                 result = answer_question(pipeline, question)
-        except Exception as exc:  # 网络/API 异常
-            st.session_state["request_error"] = ("answer_error", str(exc))
+        except RetrievalError as exc:
+            logger.error("Literature retrieval failed (%s)", type(exc).__name__)
+            st.session_state["request_error"] = "retrieval_error"
+        except Exception as exc:
+            logger.error("Answer processing failed (%s)", type(exc).__name__)
+            st.session_state["request_error"] = "internal_error"
         else:
-            st.session_state["result"] = {**result, "library": library_snapshot}
+            result = {**result, "library": library_snapshot}
+            if result.get("processing_status") in {"api_error", "retrieval_error", "internal_error"}:
+                st.session_state["request_failure"] = result
+            else:
+                st.session_state["result"] = result
     st.rerun()
 
 

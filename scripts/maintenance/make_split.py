@@ -1,0 +1,98 @@
+"""按题型划分 dev / test，生成固定的 split_v1.csv。
+
+2026-11-17 确定的划分：40 道 dev、20 道 test；8 道拒答题按 5/3 分配。
+使用固定随机种子。变更划分应另建 split_v2，不覆盖已冻结的版本。
+
+用法（项目根目录下）：
+    python scripts/maintenance/make_split.py
+"""
+
+from __future__ import annotations
+
+import csv
+import random
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GOLD_CSV = ROOT / "data/gold_set/questions_v1.csv"
+OUT_CSV = ROOT / "data/gold_set/split_v1.csv"
+
+SEED = 42
+
+# 每类题型分到 test 的条数（合计 20）
+TEST_N_BY_TYPE = {
+    "safety": 7,
+    "overdose_management": 4,
+    "pregnancy_child": 3,
+    "mechanism": 1,
+    "pharmacokinetics": 2,
+    "efficacy": 1,
+    "clinical_use": 2,
+}
+
+# 拒答题固定分为 3 道 test、5 道 dev。
+FORCED_TEST_ABSTAIN = {"Q09", "Q57", "Q59"}
+FORCED_DEV_ABSTAIN = {"Q18", "Q26", "Q56", "Q58", "Q60"}
+
+# 这些题已用于结构化输出试跑，保留在 dev，避免测试集泄漏。
+FORCED_DEV_SMOKE = {"Q01", "Q02", "Q03", "Q04", "Q05"}
+
+
+def main() -> int:
+    with open(GOLD_CSV, encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+
+    rng = random.Random(SEED)
+    test: set[str] = set(FORCED_TEST_ABSTAIN)
+
+    by_type: dict[str, list[str]] = {}
+    for r in rows:
+        by_type.setdefault(r["question_type"], []).append(r["qid"])
+
+    for qtype, test_n in TEST_N_BY_TYPE.items():
+        # 固定拒答题占用该题型的 test 名额。
+        forced_in_type = {
+            r["qid"] for r in rows
+            if r["question_type"] == qtype and r["qid"] in FORCED_TEST_ABSTAIN
+        }
+        pick = test_n - len(forced_in_type)
+        non_abstain = [
+            r["qid"] for r in rows
+            if r["question_type"] == qtype and r["should_abstain"] != "1"
+            and r["qid"] not in FORCED_DEV_SMOKE
+        ]
+        rng.shuffle(non_abstain)
+        test.update(non_abstain[:pick])
+
+    test -= FORCED_DEV_ABSTAIN
+    test |= FORCED_TEST_ABSTAIN
+    test -= FORCED_DEV_SMOKE
+
+    all_qids = [r["qid"] for r in rows]
+    dev = [q for q in all_qids if q not in test]
+
+    assert set(dev) | test == set(all_qids)
+    assert len(test) == 20, f"test={len(test)}"
+    assert len(dev) == 40, f"dev={len(dev)}"
+    abstain_test = {r["qid"] for r in rows if r["should_abstain"] == "1"} & test
+    assert len(abstain_test) == 3, f"test 应拒答题={len(abstain_test)}"
+
+    with open(OUT_CSV, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["qid", "question_type", "difficulty", "should_abstain", "split"])
+        for r in sorted(rows, key=lambda x: x["qid"]):
+            w.writerow([r["qid"], r["question_type"], r["difficulty"],
+                        r["should_abstain"], "test" if r["qid"] in test else "dev"])
+
+    print(f"拆分完成，写入 {OUT_CSV.name}")
+    print(f"  dev = {len(dev)}   test = {len(test)}")
+    print(f"  应拒答题：test {len(abstain_test)} 道，dev {8 - len(abstain_test)} 道")
+    print("  test 题型分布:", dict(Counter(
+        r["question_type"] for r in rows if r["qid"] in test)))
+    print("  test qids:", ", ".join(sorted(test)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

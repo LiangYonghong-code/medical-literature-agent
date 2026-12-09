@@ -1,5 +1,6 @@
-"""Offline regression: no API, embedding download, or sealed test-set access."""
+"""回答解析失败、重试和错误状态处理。"""
 import json
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -87,3 +88,67 @@ def test_saved_dev_failures_replay():
         else:
             with pytest.raises(ValueError):
                 parse_structured(row["answer"])
+
+@pytest.mark.parametrize("http_status, error_type, expected_calls", [
+    (429, "api_rate_limit", 2),
+    (503, "api_unavailable", 2),
+    (401, "api_auth", 1),
+])
+def test_generation_fault_preserves_retrieved_sources(monkeypatch, http_status, error_type, expected_calls):
+    pipe, _ = fake_pipeline(monkeypatch, [])
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+
+    def reject(*args, **kwargs):
+        raise urllib.error.HTTPError("https://example.invalid", http_status, "", None, None)
+
+    monkeypatch.setattr(module, "call_llm", reject)
+    result = pipe.answer("question")
+    assert result["retrieved_pmids"] == ["123"]
+    assert result["retrieval_status"] == "success"
+    assert result["processing_status"] == "api_error"
+    assert result["error_type"] == error_type
+    assert result["validation_status"] == "failed"
+    assert result["answer_status"] is None and result["parse_error"] is None
+    assert len(result["attempts"]) == expected_calls
+
+
+def test_retry_after_timeout_uses_the_same_context(monkeypatch):
+    pipe, _ = fake_pipeline(monkeypatch, [])
+    calls = []
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+
+    def complete(prompt, *args, **kwargs):
+        calls.append(prompt)
+        if len(calls) == 1:
+            raise TimeoutError()
+        return {"raw_output": GOOD, "finish_reason": "stop", "usage": {}}
+
+    monkeypatch.setattr(module, "call_llm", complete)
+    result = pipe.answer("question")
+    assert result["processing_status"] == "success"
+    assert calls == [result["generation_prompt"]] * 2
+    assert result["evidence"][0]["year"] is None
+
+
+def test_search_failure_has_a_separate_error_type(monkeypatch):
+    pipe, _ = fake_pipeline(monkeypatch, [])
+
+    def fail_search(question):
+        raise RuntimeError("Index unavailable")
+
+    pipe.retrieve = fail_search
+    with pytest.raises(module.RetrievalError) as info:
+        pipe.answer("question")
+    assert isinstance(info.value.__cause__, RuntimeError)
+
+def test_missing_api_key_records_no_generation_attempt(monkeypatch):
+    pipe, calls = fake_pipeline(monkeypatch, [])
+    pipe.api_key = None
+    def missing_key():
+        raise module.APIConfigurationError()
+    monkeypatch.setattr(module, "load_api_key", missing_key)
+    result = pipe.answer("question")
+    assert result["error_type"] == "api_configuration"
+    assert result["attempts"] == calls == []
+    assert result["generation_prompt"] is None
+    assert result["retrieved_pmids"] == ["123"]
