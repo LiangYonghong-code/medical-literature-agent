@@ -1,7 +1,7 @@
 """分块长度、原文覆盖和句子边界。"""
 import re
 import pytest
-from src.retrieval.chunking_experiment import chunk_article
+from src.retrieval.chunking import chunk_article
 
 
 def tokenizer(text, add_special_tokens=True, **kwargs):

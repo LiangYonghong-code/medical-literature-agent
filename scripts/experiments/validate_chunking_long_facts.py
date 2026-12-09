@@ -21,7 +21,7 @@ def main():
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=False)
     files = ["scripts/experiments/validate_chunking_long_facts.py", "scripts/experiments/validate_chunking_stability.py",
-             "src/retrieval/chunking_experiment.py", "src/retrieval/text_boundaries.py"]
+             "src/retrieval/chunking.py", "src/retrieval/text_boundaries.py"]
     hashes = {p: digest(ROOT / p) for p in files}
     shifts = list(range(0, 80, 4)) + [120, 240]
     save(args.out_dir / "plan.json", {

@@ -22,7 +22,7 @@ def main():
     inputs = ["data/eval/chunking_stability_20261204_v1/fixtures.json",
               "data/eval/chunking_stability_long_facts_20261204_v2/fixtures.json"]
     files = ["scripts/experiments/replay_chunking_boundary_fix.py", "scripts/experiments/validate_chunking_stability.py",
-             "src/retrieval/chunking_experiment.py", "src/retrieval/text_boundaries.py", *inputs]
+             "src/retrieval/chunking.py", "src/retrieval/text_boundaries.py", *inputs]
     hashes = {p: digest(ROOT / p) for p in files}
     shifts = [3, 11, 19, 37, 71, 133, 251]
     replacements = {"title_initial": "Prof. K. Jones", "reference": "the reviewer of Fig. S2",

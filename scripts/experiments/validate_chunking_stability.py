@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 from sentence_transformers import SentenceTransformer
-from src.retrieval.chunking_experiment import chunk_article
+from src.retrieval.chunking import chunk_article
 
 
 def digest(path):
@@ -165,7 +165,7 @@ def main():
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=False)
-    sources = ["src/retrieval/chunking_experiment.py", "scripts/experiments/validate_chunking_stability.py",
+    sources = ["src/retrieval/chunking.py", "scripts/experiments/validate_chunking_stability.py",
                "src/retrieval/text_boundaries.py",
                "data/raw/pubmed_articles.json", "data/eval/chunking_dev_20261204_v1/report.json"]
     hashes = {p: digest(ROOT / p) for p in sources}

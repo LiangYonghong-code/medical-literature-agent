@@ -16,7 +16,7 @@ else:
 import numpy as np
 from src import pipeline
 from src.retrieval.bm25 import BM25Index, tokenize
-from src.retrieval.chunking_experiment import chunk_article
+from src.retrieval.chunking import chunk_article
 from src.retrieval.hybrid import fuse_scores, top_k
 
 QUERIES = {
@@ -38,7 +38,7 @@ def main():
     fixture_path = "data/eval/chunking_boundary_fix_20261204_v2/fixtures.json"
     old_path = "data/eval/chunking_boundary_fix_20261204_v2/report.json"
     paths = ["scripts/experiments/diagnose_cross_sentence_context.py", "scripts/experiments/validate_chunking_stability.py",
-             "src/retrieval/chunking_experiment.py", "src/retrieval/text_boundaries.py",
+             "src/retrieval/chunking.py", "src/retrieval/text_boundaries.py",
              "src/retrieval/bm25.py", "src/retrieval/hybrid.py", "src/pipeline.py",
              "data/raw/pubmed_articles.json", fixture_path, old_path]
     hashes = {p: digest(ROOT / p) for p in paths}

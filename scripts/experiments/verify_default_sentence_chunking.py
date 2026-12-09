@@ -38,7 +38,7 @@ def main():
     for path in ("data/raw/pubmed_articles.json", "data/gold_set/split_v1.csv"):
         assert digest(ROOT / path) == plan["source_sha256"][path], path
     files = ["scripts/experiments/verify_default_sentence_chunking.py", "scripts/experiments/dev_data.py",
-             "src/pipeline.py", "src/service.py", "src/retrieval/chunking_experiment.py",
+             "src/pipeline.py", "src/service.py", "src/retrieval/chunking.py",
              "src/retrieval/text_boundaries.py", "src/retrieval/bm25.py", "src/retrieval/hybrid.py",
              "src/retrieval/query_expansion.py", "src/evaluation/metrics.py",
              "data/raw/pubmed_articles.json", "data/gold_set/split_v1.csv",

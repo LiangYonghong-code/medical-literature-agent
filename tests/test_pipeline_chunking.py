@@ -142,6 +142,8 @@ def test_empty_or_duplicate_corpus_is_rejected(corpus, empty):
 def test_ui_cache_separates_chunk_configurations(monkeypatch):
     from src.ui import app
     calls = []
+    shared_model = FakeModel()
+    monkeypatch.setattr(app, "get_embedding_model", lambda model_name: shared_model)
     monkeypatch.setattr(app, "create_pipeline", lambda **kwargs: calls.append(kwargs) or dict(kwargs))
     app.get_pipeline.clear()
     try:
@@ -150,6 +152,7 @@ def test_ui_cache_separates_chunk_configurations(monkeypatch):
         app.get_pipeline("hybrid", 5, "none", 512, 64)
         assert len(calls) == 2
         assert calls[0]["chunk_limit"] == 512 and calls[1]["chunking_strategy"] == "none"
+        assert all(call["embedding_model"] is shared_model for call in calls)
     finally:
         app.get_pipeline.clear()
 

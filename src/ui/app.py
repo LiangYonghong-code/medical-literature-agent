@@ -1,10 +1,9 @@
-"""Streamlit 问答页：输入问题 → 混合检索 → 结构化回答 + 证据回查可视化。
+"""文献问答页面，管理文献库、问题历史和阅读卡草稿。
 
-启动（项目根目录，WSL 中）：
-    ~/venv/bin/python -m streamlit run src/ui/app.py
+激活项目 Python 环境后，在项目根目录运行：
+    python -m streamlit run src/ui/app.py
 
-或直接运行 scripts/run_ui.sh。
-界面只做展示；检索与生成仍走 src/service.py → src/pipeline.py。
+检索与回答生成由 src/service.py 调用 src/pipeline.py 完成。
 """
 
 from __future__ import annotations

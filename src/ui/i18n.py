@@ -14,10 +14,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "internal_error": "回答处理失败。请重试；若仍失败，请联系维护者。",
         "retrieved_before_failure": "查看本次已检索到的文献",
         "retrieved_without_answer": "以下是请求失败前检索到的资料；本次没有生成回答或验证证据。",
-        # 侧边栏
         # 标题与输入
         "app_title": "文献证据阅读助手",
-        "app_subtitle": "提出问题，查看有出处的回答，留下自己的阅读笔记。",
+        "app_subtitle": "围绕所选文献提问，对照摘要原文整理阅读笔记。",
         "examples_help": "不知道怎么问？试试示例",
         "current_question": "当前问题",
         "next_question": "提出新问题",
@@ -34,7 +33,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "role_supports": "直接支持",
         "role_contradicts": "反向证据",
         "role_background": "背景说明",
-        "binding_ok": "✓ 回答片段及其引用对应；语义支持仍需核对。",
+        "binding_ok": "✓ 回答片段与引用已对应；仍需核对原文是否支持结论。",
         "binding_bad": "✗ 回答片段或证据角色存在问题。",
         "binding_unknown": "未记录回答片段绑定；不能把模型概括视为已绑定的回答。",
         "binding_failed": "回答与证据绑定检查未通过，请检查下方证据条目。",
@@ -63,7 +62,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "examples_placeholder": "选择一个示例问题…",
         "question_label": "你的问题（请使用英文提问，回答为英文）",
         "ask_button": "检索并回答",
-        "spinner": "检索文献并生成结构化回答…",
+        "spinner": "正在检索文献并生成回答…",
         "empty_question": "请先输入问题。",
         "pipeline_error": "文献库未能初始化。请重试；若仍失败，请联系维护者检查模型文件、文献库或服务器资源。",
         # 回答状态
@@ -75,7 +74,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "metric_citation": "引用可追溯率",
         "metric_verbatim": "证据逐字通过",
         "metric_retrieved": "检索文献数",
-        "metric_latency": "端到端耗时",
+        "metric_latency": "回答总耗时",
         # 分区标题
         "section_answer": "回答",
         "section_evidence": "结构化证据",
@@ -98,14 +97,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "evidence_sentence": "证据原文（逐字回查）",
         "evidence_limitations": "该文献局限",
         "no_evidence": "本次没有可用证据，可在阅读卡中记录待查问题。",
-        # 检索展示
         # 质量检查
         "citation_summary": "引用 {n} 条，可追溯 {ok} 条。",
         "citation_none": "回答正文没有 PMID 引用（拒答时常见）。",
         "citation_fabricated": "语料中不存在的 PMID：{pmids}",
         "citation_not_retrieved": "在语料内、但未检索到的 PMID：{pmids}",
         "evidence_flags": "证据回查提示：{flags}",
-        "evidence_flags_none": "所有 evidence 的 PMID 均来自检索结果，证据句均逐字命中原文。",
+        "evidence_flags_none": "每条证据均来自本次检索的文献，摘录与摘要原文一致。",
         "validation_failed": "程序校验未通过：回答或证据存在问题，请核查下方提示。",
         "validation_warning": "程序校验有提示：证据表含正文未引用的文献，请核对其用途。",
         "validation_passed": "回答片段绑定、引用与原句匹配检查通过；结论仍需你核对。",
@@ -137,10 +135,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "internal_error": "Answer processing failed. Retry, or contact the owner if the problem continues.",
         "retrieved_before_failure": "View sources retrieved for this request",
         "retrieved_without_answer": "These sources were retrieved before the request failed. No answer or evidence validation was produced.",
-        # Sidebar
         # Title and input
         "app_title": "Literature Evidence Reading Assistant",
-        "app_subtitle": "Ask a question. Check the sources. Keep your reading notes.",
+        "app_subtitle": "Ask about your selected papers and use the abstracts to review answers and take notes.",
         "examples_help": "Need a starting point? Try an example",
         "current_question": "Your question",
         "next_question": "Ask another question",
@@ -157,7 +154,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "role_supports": "Direct support",
         "role_contradicts": "Counterevidence",
         "role_background": "Background",
-        "binding_ok": "✓ Answer passage and citation match; semantic support still needs review.",
+        "binding_ok": "✓ Answer passage and citation match. Check whether the source supports the claim.",
         "binding_bad": "✗ Answer binding or evidence role has issues.",
         "binding_unknown": "No answer binding recorded. A model summary is not a verified answer link.",
         "binding_failed": "Answer-to-evidence binding checks failed. Review the evidence entries below.",
@@ -186,7 +183,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "examples_placeholder": "Pick an example question…",
         "question_label": "Your question (English questions and answers)",
         "ask_button": "Retrieve and answer",
-        "spinner": "Retrieving abstracts and generating the structured answer…",
+        "spinner": "Retrieving abstracts and preparing an answer…",
         "empty_question": "Please enter a question first.",
         "pipeline_error": "The literature library could not be prepared. Retry, or contact the owner to check model files, library data and server resources.",
         # Answer status
@@ -198,7 +195,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "metric_citation": "Citation traceability",
         "metric_verbatim": "Verbatim evidence",
         "metric_retrieved": "Abstracts retrieved",
-        "metric_latency": "End-to-end latency",
+        "metric_latency": "Total response time",
         # Section headers
         "section_answer": "Answer",
         "section_evidence": "Structured evidence",
@@ -221,14 +218,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "evidence_sentence": "Evidence sentence (verbatim check)",
         "evidence_limitations": "Study limitations",
         "no_evidence": "The model returned no usable evidence entries.",
-        # Retrieval display
         # Quality checks
         "citation_summary": "{n} citation(s), {ok} traceable.",
         "citation_none": "The answer text contains no PMID citation (common when abstaining).",
         "citation_fabricated": "PMIDs not present in the corpus: {pmids}",
         "citation_not_retrieved": "PMIDs in the corpus but not retrieved: {pmids}",
         "evidence_flags": "Evidence check flags: {flags}",
-        "evidence_flags_none": "All evidence PMIDs come from the retrieved set, and every evidence sentence is verbatim from the abstract.",
+        "evidence_flags_none": "Each evidence entry comes from a retrieved paper, and each excerpt matches its abstract verbatim.",
         "validation_failed": "Program checks failed: the answer or evidence has issues. Review the details below.",
         "validation_warning": "Program checks need review: the evidence table includes articles not cited in the answer.",
         "validation_passed": "Answer bindings, citations and source-text checks passed. Please review the conclusions.",

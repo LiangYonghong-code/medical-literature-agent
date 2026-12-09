@@ -31,7 +31,7 @@ PMID / DOI → NCBI → 个人库 ┘                 │
 | [src/ui/app.py](../src/ui/app.py) | 页面、文献库切换、问题历史、阅读卡草稿和下载 |
 | [src/service.py](../src/service.py) | 构建流水线，调用问答，保留来源信息并记录耗时 |
 | [src/pipeline.py](../src/pipeline.py) | 建立索引、检索、组装提示词、调用模型和汇总检查结果 |
-| [src/retrieval/](../src/retrieval/) | 分句分块、文本编码、BM25、分数融合和查询扩展 |
+| [src/retrieval/](../src/retrieval/) | 分句分块、文本编码、BM25、分数融合和查询扩展；分块实现在 [chunking.py](../src/retrieval/chunking.py) |
 | [src/schema.py](../src/schema.py)、[src/evaluation/](../src/evaluation/) | 输出解析、字段归一化、引用与证据检查、离线指标计算 |
 | [src/pubmed.py](../src/pubmed.py)、[src/library.py](../src/library.py) | PMID/DOI 导入、文献库快照和内容版本 |
 | [阅读卡](../src/ui/reading_card.py)、[Word 导出](../src/ui/word_reading_card.py) | 把当前回答、所选证据和笔记转换成可下载文件 |

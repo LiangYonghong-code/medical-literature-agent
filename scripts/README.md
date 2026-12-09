@@ -60,7 +60,7 @@ python scripts/audit_evidence_bindings.py --outputs outputs/local/dev_new/system
 
 实验使用本地模型或保存结果，不调用生成 API。部分脚本依赖旧配置和报告，运行前查看脚本开头的说明及其引用的 `data/eval/` 数据。当前检索流程见 [系统架构](../docs/architecture.md)。有输出参数的脚本应写入新的 `outputs/local/` 目录；其余脚本的输出位置写在源码中。
 
-2026-12-08 的查询扩展调整改变了部分排名，因此当前结果可能与 12-04 的分块验收记录不同。历史报告保留原路径和哈希；审计遇到 `source_sha256` 不匹配时，需要核对代码版本。
+2026-12-08 的查询扩展调整改变了部分排名，因此当前结果可能与 12-04 的分块验收记录不同。分块模块现为 `src/retrieval/chunking.py`，历史报告和代码快照仍保留当时的 `chunking_experiment.py` 路径和哈希。复核旧报告的源码哈希时，应使用对应的历史代码版本。
 
 ## 本地归档
 

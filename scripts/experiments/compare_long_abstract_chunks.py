@@ -22,7 +22,7 @@ from src import pipeline as module
 from src.evaluation.metrics import retrieval_metrics, split_list
 from src.retrieval.hybrid import fuse_scores, top_k
 from src.retrieval.query_expansion import expand_query
-from src.retrieval.chunking_experiment import chunk_article
+from src.retrieval.chunking import chunk_article
 
 
 def save(path, data):
@@ -50,7 +50,7 @@ def main():
     gold = read_dev()
     assert len(gold) == 40 and all(r["status"] == "verified" for r in gold)
     selected_hash = hashlib.sha256(json.dumps(gold, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-    files = ["scripts/experiments/compare_long_abstract_chunks.py", "src/retrieval/chunking_experiment.py",
+    files = ["scripts/experiments/compare_long_abstract_chunks.py", "src/retrieval/chunking.py",
              "src/retrieval/text_boundaries.py",
              "src/pipeline.py", "src/retrieval/bm25.py", "src/retrieval/hybrid.py",
              "src/retrieval/query_expansion.py", "src/evaluation/metrics.py",

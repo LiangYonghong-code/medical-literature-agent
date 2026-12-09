@@ -44,7 +44,7 @@ python -m pytest tests -x -v
 | [test_evidence_bindings.py](test_evidence_bindings.py) | 每处引用与证据的绑定、原文位置、证据编号和旧格式兼容 |
 | [test_retrieval.py](test_retrieval.py) | BM25、混合排序、查询扩展、药名别名、结果合并和共享编码器 |
 | [test_text_boundaries.py](test_text_boundaries.py) | 医学缩写、小数、换行和章节边界的分句，以及原文位置保留 |
-| [test_chunking_experiment.py](test_chunking_experiment.py) | 摘要分块的长度限制、完整覆盖、句子保留和非法配置处理 |
+| [test_chunking.py](test_chunking.py) | 摘要分块的长度限制、完整覆盖、句子保留和非法配置处理 |
 | [test_pipeline_chunking.py](test_pipeline_chunking.py) | 分块接入主流程后的索引、文献去重、来源信息、缓存和个人文献库隔离 |
 | [test_pipeline_answer.py](test_pipeline_answer.py) | 回答生成和核验使用同一批检索结果，并保留文献元数据 |
 | [test_parse_failures.py](test_parse_failures.py) | 损坏输出、重试、超时、API 异常与检索失败的处理 |
@@ -60,7 +60,7 @@ python -m pytest tests -x -v
 | [test_word_reading_card.py](test_word_reading_card.py) | Word 文件结构、内容、引用链接、来源信息和最新笔记导出 |
 | [test_cloud_bootstrap.py](test_cloud_bootstrap.py) | 云端密钥配置、模型文件完整性、模型路径和部署入口 |
 
-`test_chunking_experiment.py` 测试的分块函数仍被主流程使用，文件名中的 `experiment` 沿用自早期实现。
+`test_chunking.py` 检查 `src/retrieval/chunking.py`，页面问答和离线实验共用这套分块函数。
 
 ## 本地数据与维护
 

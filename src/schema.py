@@ -214,7 +214,7 @@ def parse_structured(raw: str) -> StructuredAnswer:
 
 
 def coerce_answer(sa: StructuredAnswer, *, legacy: bool = False) -> dict:
-    """把解析结果归一化成评测要用的 dict（枚举软归一化 + 字段落位）。"""
+    """统一枚举值，补全输出字段，返回页面和评测使用的字典。"""
     evidence = []
     for index, ev in enumerate(sa.evidence):
         entry = {

@@ -15,7 +15,7 @@ from pathlib import Path
 from src.evaluation.citation_check import check_citations
 from src.evaluation.answer_validation import check_answer_evidence, check_claim_bindings, validation_status
 from src.retrieval.bm25 import BM25Index
-from src.retrieval.chunking_experiment import chunk_article
+from src.retrieval.chunking import chunk_article
 from src.retrieval.embeddings import load_embedding_model
 from src.retrieval.hybrid import fuse_scores, top_k, merge_query_rankings
 from src.retrieval.query_expansion import retrieval_queries

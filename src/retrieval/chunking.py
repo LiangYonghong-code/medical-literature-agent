@@ -1,9 +1,9 @@
-"""Bounded long-abstract splitters, shared by runtime and offline experiments.
+"""Split long abstracts within the embedding model's token limit.
 
 Keep exact character spans and titles. Only documents exceeding model_limit are
 split. Count tokens with the actual embedding tokenizer, including special tokens.
-Historical module name/default 384 retained for experiments; runtime explicitly
-uses sentence splitting with a 512-token budget and up to 64-token overlap.
+The default chunk limit is 384 tokens for existing experiments. The application
+passes a 512-token limit with sentence splitting and up to 64 tokens of overlap.
 """
 from bisect import bisect_left
 from src.retrieval.text_boundaries import sentence_boundaries
