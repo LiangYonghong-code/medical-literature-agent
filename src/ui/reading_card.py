@@ -50,6 +50,9 @@ def make_reading_card(result: dict, selected: list[int], title: str, notes: str)
     """Snapshot selected evidence while retaining the complete answer and its warnings."""
     evidence = result.get("evidence") or []
     indices = sorted(set(i for i in selected if 0 <= i < len(evidence)))
+    repair = result.get("binding_repair") or {}
+    repair_audit = {key: repair.get(key) for key in (
+        "status", "accepted", "original_answer_quotes")} if repair else None
     return deepcopy({
         "version": 5,
         "schema_version": result.get("schema_version", 1),
@@ -66,8 +69,9 @@ def make_reading_card(result: dict, selected: list[int], title: str, notes: str)
         "retrieval_config": result.get("retrieval_config") or {},
         "library": result.get("library") or {},
         "source_warnings": source_warnings(result),
-        "checks": {key: result.get(key) for key in (
+        "checks": {**{key: result.get(key) for key in (
             "citation_check", "evidence_validation", "citation_consistency", "claim_bindings", "parse_error")},
+            "binding_repair": repair_audit},
         "evidence": [{"index": i, "check": evidence_check(result, i),
                       "binding_check": binding_check(result, i),
                       "entry": evidence[i]} for i in indices],

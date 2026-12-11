@@ -418,6 +418,8 @@ def _render_reading_editor(result: dict, lang: str) -> None:
 
 
 def _render_validation(result: dict, lang: str) -> None:
+    if (result.get("binding_repair") or {}).get("accepted"):
+        st.caption(t(lang, "binding_repaired"))
     status = validation_status(result)
     renderer = {"failed": st.error, "warning": st.warning, "passed": st.success,
                 "not_checked": st.warning, "not_applicable": st.info}[status]

@@ -7,6 +7,7 @@ import os
 
 from src.pipeline import (LiteratureQAPipeline, DEFAULT_MODEL, DEFAULT_CHUNKING_STRATEGY,
                           DEFAULT_CHUNK_LIMIT, DEFAULT_CHUNK_OVERLAP)
+from src.binding_repair import repair_claim_bindings
 
 DEFAULT_K = 5
 DEFAULT_RETRIEVAL_MODE = "hybrid"
@@ -49,6 +50,7 @@ def answer_question(
     """
     started = time.perf_counter()
     result = pipeline.answer(question, qid=qid)
+    result = repair_claim_bindings(result, getattr(pipeline, "api_key", None))
     if include_retrieved:
         result["retrieved_articles"] = [
             _slim_article(a) for a in result["retrieved_articles"]
